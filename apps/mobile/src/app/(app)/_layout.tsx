@@ -27,6 +27,7 @@ import { AppDrawerShell, useAppDrawer } from "@/features/servers/components/app-
 import { watchAndroidShares } from "@/features/share/model/android-share-watch";
 import { setShareSheetOpener } from "@/features/share/model/share-sheet-opener";
 import type { ShortcutOpenTarget } from "@/features/shortcuts/model/shortcut-target";
+import { requestShortcutVoice } from "@/features/shortcuts/model/shortcut-voice";
 import { setShortcutNavigator } from "@/features/shortcuts/shortcuts-native";
 import {
   MobileWorkspaceProvider,
@@ -203,6 +204,14 @@ function AuthenticatedStack() {
       if (target.screen === "chat") {
         if (target.draft)
           requestComposerText({ serverId: target.draft.serverId, agentId: target.agentId, text: target.draft.text });
+        const { voice, agentId } = target;
+        if (voice) {
+          whenUnlocked(() => {
+            requestShortcutVoice(voice.serverId, agentId, voice.mode);
+            showChat(agentId, voice.serverId);
+          });
+          return;
+        }
         openFromOutside(target.agentId, target.draft?.serverId ?? null);
         return;
       }
@@ -212,7 +221,7 @@ function AuthenticatedStack() {
         if (target.screen === "settings") router.push("/settings/shortcuts");
       });
     },
-    [closeDrawer, openFromOutside],
+    [closeDrawer, openFromOutside, showChat],
   );
   useEffect(() => setShortcutNavigator(openShortcutTarget), [openShortcutTarget]);
   useEffect(() => setShareSheetOpener(() => whenUnlocked(() => router.push("/share"))), []);

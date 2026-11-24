@@ -51,6 +51,7 @@ import {
 } from "@/features/chat/model/turn-thinking";
 import { useChatBackgroundColor } from "@/features/settings/model/chat-background";
 import { useChatRowShown, useThinkingDisplayPreference } from "@/features/settings/model/chat-details";
+import { type ShortcutVoiceMode, setShortcutVoiceStarter } from "@/features/shortcuts/model/shortcut-voice";
 import { liveVoiceWebRtc } from "@/features/voice/model/live-voice-webrtc";
 import { replyVoiceReady } from "@/features/voice/model/reply-voice";
 import { speechNative } from "@/features/voice/model/speech-native";
@@ -754,6 +755,21 @@ export function ChatView({
   );
   const voiceOpen = live.open;
   const dictating = dictation.active;
+  const shortcutVoiceReady = isFocused && serverOnline && writable && target.kind === "agent";
+  const startShortcutVoice = useRef<(mode: ShortcutVoiceMode) => boolean>(() => false);
+  useEffect(() => {
+    startShortcutVoice.current = (mode) => {
+      if (mode === "conversation" && composerVoice) {
+        composerVoice.start();
+        return true;
+      }
+      return dictation.start();
+    };
+  });
+  useEffect(() => {
+    if (!shortcutVoiceReady) return;
+    return setShortcutVoiceStarter(target.serverId, target.id, (mode) => startShortcutVoice.current(mode));
+  }, [shortcutVoiceReady, target.serverId, target.id]);
   const secretRequest =
     showBrowserRequests && !voiceOpen && !dictating && !attachments.menuOpen
       ? chatBrowserRequests.find(asksForSecret)

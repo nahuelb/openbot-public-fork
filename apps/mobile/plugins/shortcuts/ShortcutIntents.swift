@@ -5,7 +5,7 @@ import Foundation
   internal import OpenBotShortcuts
 #endif
 
-// The shortcuts of OpenBot: List Agents, Send Message and Open Agent.
+// The shortcuts of OpenBot: List Agents, Send Message, Open Agent and Talk to Agent.
 //
 // They run without the JavaScript of the app. iOS runs a shortcut in the background, also when the
 // app is not in memory, and there the app has no window and React Native does not run. List Agents
@@ -228,6 +228,12 @@ struct OpenBotAppShortcuts: AppShortcutsProvider {
       phrases: ["Open my agent in \(.applicationName)", "Open \(.applicationName) agent"],
       shortTitle: "Open Agent",
       systemImageName: "bubble.left.and.bubble.right"
+    )
+    AppShortcut(
+      intent: TalkToAgentIntent(),
+      phrases: ["Talk to my agent in \(.applicationName)", "Talk to \(.applicationName)"],
+      shortTitle: "Talk to Agent",
+      systemImageName: "mic"
     )
   }
 }

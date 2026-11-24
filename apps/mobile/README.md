@@ -318,8 +318,8 @@ chat on screen is not marked as read. A refresh sends no connection analytics.
 
 ## iOS shortcuts
 
-The Shortcuts app of iOS 26 and later has three OpenBot shortcuts: List Agents, Send Message and
-Open Agent. An older iOS has none: their cards need `SnippetIntent`.
+The Shortcuts app of iOS 26 and later has four OpenBot shortcuts: List Agents, Send Message, Open
+Agent and Talk to Agent. An older iOS has none: their cards need `SnippetIntent`.
 
 The shortcuts run in native code, with no JavaScript of the app. iOS runs a shortcut in the
 background, also when the app is not in memory. There the app has no window, React Native does not
@@ -338,6 +338,9 @@ start, and iOS suspends the app soon after the intent returns.
   does, and the app does not open.
 - Open Agent opens the app on the chat of the agent of Settings > Shortcuts. With no agent, it opens
   Settings > Shortcuts. It uses the same `ShortcutBridge` path as the card buttons.
+- Talk to Agent (`plugins/shortcuts/ShortcutVoice.swift`) opens the same chat as Open Agent and
+  starts dictation or a voice conversation (`src/features/shortcuts/model/shortcut-voice.ts`). The
+  chat starts it when it can listen, at most 60 seconds after the request.
 - Send Message sends to the agent of Settings > Shortcuts with the sender of the share extension
   (`plugins/share-extension/ShareSender.swift` and the page `share-sender.html`, which the plugin
   also adds to the app target). A hidden web view with the Team client connects to the agent's

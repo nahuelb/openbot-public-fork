@@ -2,6 +2,7 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { type NativeModule, requireOptionalNativeModule } from "expo";
 import { pendingNavigation } from "@/shared/lib/pending-navigation";
 import type { ShortcutOpenTarget } from "./model/shortcut-target";
+import { clearShortcutVoiceRequest, decodeShortcutVoiceMode } from "./model/shortcut-voice";
 
 export type ShortcutSendAnswer = "sent" | "failed" | "unconfirmed" | "declined";
 
@@ -38,7 +39,9 @@ function decodeOpenTarget(payload: string): ShortcutOpenTarget | null {
       isString(value.serverId) && isString(value.text) && value.text
         ? { serverId: value.serverId, text: value.text }
         : null;
-    return { screen: "chat", agentId: value.agentId, draft };
+    const mode = decodeShortcutVoiceMode(value.voice);
+    const voice = mode && isString(value.serverId) ? { serverId: value.serverId, mode } : null;
+    return { screen: "chat", agentId: value.agentId, draft, voice };
   }
   return { screen: value.screen === "settings" ? "settings" : "home" };
 }
@@ -71,6 +74,7 @@ export function setShortcutNavigator(open: (target: ShortcutOpenTarget) => void)
 
 export function resetShortcuts(): void {
   opener.reset();
+  clearShortcutVoiceRequest();
 }
 
 export function handleShortcutSends(send: (request: ShortcutSendRequest) => Promise<ShortcutSendAnswer>): () => void {
