@@ -54,10 +54,55 @@ struct ListAgentsIntent: AppIntent {
 }
 
 @available(iOS 26.0, *)
+struct ShortcutAgentEntity: AppEntity {
+  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Agent"
+  static let defaultQuery = ShortcutAgentQuery()
+
+  let id: String
+  let serverId: String
+  let agentId: String
+  let name: String
+  let server: String
+  let avatar: String?
+
+  init(_ agent: ShortcutDirectory.Agent) {
+    self.id = Self.id(of: agent)
+    self.serverId = agent.serverId
+    self.agentId = agent.id
+    self.name = agent.name
+    self.server = agent.server
+    self.avatar = agent.avatar
+  }
+
+  static func id(of agent: ShortcutDirectory.Agent) -> String {
+    "\(agent.serverId)/\(agent.id)"
+  }
+
+  var displayRepresentation: DisplayRepresentation {
+    let picture = ShortcutDirectory.avatar(avatar)?.pngData().map { DisplayRepresentation.Image(data: $0) }
+    return DisplayRepresentation(title: "\(name)", subtitle: "\(server)", image: picture)
+  }
+}
+
+@available(iOS 26.0, *)
+struct ShortcutAgentQuery: EntityQuery {
+  func entities(for identifiers: [String]) async throws -> [ShortcutAgentEntity] {
+    guard let directory = ShortcutDirectory.read() else { return [] }
+    let known = ([directory.agent].compactMap { $0 } + directory.agents).map(ShortcutAgentEntity.init)
+    return identifiers.compactMap { id in known.first { $0.id == id } }
+  }
+
+  func suggestedEntities() async throws -> [ShortcutAgentEntity] {
+    guard let directory = ShortcutDirectory.read(), !directory.locked else { return [] }
+    return directory.agents.map(ShortcutAgentEntity.init)
+  }
+}
+
+@available(iOS 26.0, *)
 struct SendMessageIntent: AppIntent {
   static let title: LocalizedStringResource = "Send Message"
   static let description = IntentDescription(
-    "Sends a message to the agent that you chose in OpenBot Settings > Shortcuts. The app does not open."
+    "Sends a message to the agent of the shortcut. With no agent, it sends to the agent that you chose in OpenBot Settings > Shortcuts. The app does not open."
   )
   static let supportedModes: IntentModes = .background
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
@@ -69,21 +114,27 @@ struct SendMessageIntent: AppIntent {
   )
   var message: String
 
+  @Parameter(title: "Agent", description: "With no agent, the agent of OpenBot Settings > Shortcuts gets the message.")
+  var agent: ShortcutAgentEntity?
+
   static var parameterSummary: some ParameterSummary {
-    Summary("Send \(\.$message) to my agent")
+    Summary("Send \(\.$message) to \(\.$agent)")
   }
 
   func perform() async throws -> some IntentResult & ShowsSnippetIntent {
-    let directory = ShortcutDirectory.read()
-    if let notice = ShortcutNotice.current(directory) {
-      return .result(snippetIntent: ShortcutCardSnippetIntent(notice: notice))
+    guard let directory = ShortcutDirectory.read() else {
+      return .result(snippetIntent: ShortcutCardSnippetIntent(notice: .setUp))
+    }
+    if directory.locked {
+      return .result(snippetIntent: ShortcutCardSnippetIntent(notice: .locked))
+    }
+    let target = agent.map { directory.agent(id: $0.agentId, serverId: $0.serverId) } ?? directory.agent
+    guard let target else {
+      return .result(snippetIntent: ShortcutCardSnippetIntent(notice: .noAgent))
     }
     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty else { throw $message.needsValueError("What should it say?") }
-    guard let directory, let agent = directory.agent else {
-      return .result(snippetIntent: ShortcutCardSnippetIntent(notice: .noAgent))
-    }
-    return .result(snippetIntent: await ShortcutCardSnippetIntent.sending(text, to: agent, in: directory))
+    return .result(snippetIntent: await ShortcutCardSnippetIntent.sending(text, to: target, in: directory))
   }
 }
 
