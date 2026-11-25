@@ -2,7 +2,21 @@ import type { SpeechAudio, VoiceServerModels, VoiceServerRoutes } from "./ipc";
 import { VOICE_SERVER_LIMITS } from "./ipc";
 import { isDynamicRecord, isString } from "./runtime-values";
 
-export const OPENAI_VOICES = ["alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"];
+export const OPENAI_VOICES = [
+  "alloy",
+  "ash",
+  "ballad",
+  "cedar",
+  "coral",
+  "echo",
+  "fable",
+  "marin",
+  "nova",
+  "onyx",
+  "sage",
+  "shimmer",
+  "verse",
+];
 
 export const VOICE_SERVER_VOICE_PATHS = ["audio/voices", "audio/speech/voices"] as const;
 
