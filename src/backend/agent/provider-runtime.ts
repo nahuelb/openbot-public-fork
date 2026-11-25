@@ -63,6 +63,7 @@ import {
   cliSpawnTarget,
 } from "./../cli";
 import { readCursorUsage } from "./../cursor-usage";
+import { CUSTOM_AGENT_MODELS_LISTED } from "./../custom-acp-agents-client";
 import { DISK_RESTORE_WAIT_MS, diskRestoring, providerCheckTimeoutMs } from "../disk-restore";
 import { causeHelpers } from "../effect-boundary";
 import { isPythonKimiCli, type SignInRegion } from "../kimi-region";
@@ -115,7 +116,6 @@ import { defaultUsageModel, ownApiKeyNotice, ProviderAccountFailed, ProviderAcco
 import {
   createAcpRequestEchoReader,
   isAcpHandlerDiagnostic,
-  isGitSpawnDiagnostic,
   isGlogBelowErrorDiagnostic,
   isIgnoredConfigDiagnostic,
   isMcpSessionClosingDiagnostic,
@@ -299,6 +299,7 @@ export interface ProviderHooks {
   onProviderResumed(provider: AgentProvider): void;
   onProviderHeld?(provider: AgentProvider): void;
   releasePersonWaits?(provider: AgentProvider): void;
+  endDroppedTurns?(provider: AgentProvider): Effect.Effect<void>;
   onProviderActivated(provider: AgentProvider, configRevision: number): Effect.Effect<void, ProviderOperationFailed>;
   onModelsRelisted?(provider: AgentProvider, configRevision: number): void;
   onAccountModelsListed?(provider: AgentProvider, accountId: string): Effect.Effect<void>;
@@ -375,6 +376,7 @@ export class ProviderRuntime implements ProviderPort {
   readonly #lastErrors = new Map<AgentProvider, { message: string; at: number; serial: number }>();
   #errorSerial = 0;
   readonly #relisting = new Set<AgentProvider>();
+  readonly #lateRelists = new Set<AgentProvider>();
   readonly #heldListTimeouts = new Map<AgentProvider, unknown>();
   #modelsReadAt = 0;
   readonly #relistedAfterFailure = new WeakSet<AgentClient>();
@@ -2863,8 +2865,11 @@ export class ProviderRuntime implements ProviderPort {
       this.#cliLogin.has(provider) ||
       (provider === "codex" && this.#codexLogin.pending);
     if (waiting) {
-      if (this.#hooks.isProviderBusy(provider) && !this.#restartsKeepingTurns.has(provider))
+      if (this.#hooks.isProviderBusy(provider) && !this.#restartsKeepingTurns.has(provider)) {
         this.#hooks.releasePersonWaits?.(provider);
+        yield* this.#hooks.endDroppedTurns?.(provider) ?? Effect.void;
+        if (!this.#restartsWhenIdle.has(provider)) return;
+      }
       const timer = setTimeout(
         () => Effect.runFork(this.#checkRestartWhenIdle(provider).pipe(Effect.forkIn(this.#scope))),
         PROVIDER_RESTART_POLL_MS,
@@ -3979,10 +3984,6 @@ export class ProviderRuntime implements ProviderPort {
         stderrLogger.warn("A provider reported a failed usage reading.", { provider: client.provider, message });
         return;
       }
-      if (client.provider === "grok" && isGitSpawnDiagnostic(message)) {
-        stderrLogger.warn("A provider could not start git.", { provider: client.provider, message });
-        return;
-      }
       if (isAcpHandlerDiagnostic(message)) {
         stderrLogger.warn("A provider logged a request that it answered with an error.", {
           provider: client.provider,
@@ -4002,6 +4003,10 @@ export class ProviderRuntime implements ProviderPort {
       }
       if (client.provider === "codex") {
         stderrLogger.warn("Codex logged a diagnostic.", { provider: client.provider, message });
+        return;
+      }
+      if (client.provider === "grok") {
+        stderrLogger.warn("Grok logged a diagnostic.", { provider: client.provider, message });
         return;
       }
       if (client.provider === "hermes") {
@@ -4036,6 +4041,7 @@ export class ProviderRuntime implements ProviderPort {
         this.#reportMcpStartupStatus(client, notification.params);
       }
       if (notification.method === "error") this.#reportTurnSignedOut(client, notification.params);
+      if (notification.method === CUSTOM_AGENT_MODELS_LISTED) this.#relistLateModels(client);
     });
     client.once("exit", (error) => this.#handleExit(client, error));
   }
@@ -4430,9 +4436,27 @@ export class ProviderRuntime implements ProviderPort {
     if (changed) this.#setStatus({});
   });
 
+  #relistLateModels(client: AgentClient): void {
+    const provider = client.provider;
+    if (this.#clients.get(provider) !== client) return;
+    if (this.#relisting.has(provider)) {
+      this.#lateRelists.add(provider);
+      return;
+    }
+    this.#relisting.add(provider);
+    Effect.runFork(
+      this.#relistModels(provider).pipe(
+        Effect.ensuring(Effect.sync(() => this.#releaseRelisting(provider))),
+        Effect.forkIn(this.#scope),
+      ),
+    );
+  }
+
   #releaseRelisting(provider: AgentProvider): void {
     this.#relisting.delete(provider);
     this.#heldListTimeouts.delete(provider);
+    const client = this.#clients.get(provider);
+    if (this.#lateRelists.delete(provider) && client) this.#relistLateModels(client);
   }
 
   #emitProviderError(provider: AgentProvider, kind: string, error: unknown, agentId?: string): void {
