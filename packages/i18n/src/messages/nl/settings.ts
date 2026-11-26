@@ -139,6 +139,9 @@ export const messages = {
   "settings.compactMessageActions.title": "Compacte berichtacties",
   "settings.compactMessageActions.description":
     "Toont Reageren, Beantwoorden en Meer naast een bericht, en de tijd tussen berichten. Als dit uit staat, staan alle acties en de tijd onder elk bericht.",
+  "settings.nextMessageSuggestions.title": "Mijn volgende bericht voorstellen",
+  "settings.nextMessageSuggestions.description":
+    "Als een agent antwoordt, toont het lege berichtvak een bericht dat je hierna zou kunnen sturen. Druk op Tab om het te gebruiken of op Escape om het te verbergen. Elk voorstel is één extra korte aanvraag bij de provider van de agent.",
   "settings.busyMessage.title": "Stuur agents bij terwijl ze werken",
   "settings.busyMessage.description":
     "Nieuwe berichten gaan naar het huidige werk van de agent, niet naar de wachtrij. Bij agents die dit niet kunnen, wachten ze in de wachtrij.",

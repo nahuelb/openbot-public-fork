@@ -404,6 +404,10 @@ import {
   MODEL_VISIBILITY_CAPABILITY,
   MODEL_VISIBILITY_ROUTES,
 } from "@openbot/contracts/team-protocol/model-visibility-v1";
+import {
+  NEXT_MESSAGE_SUGGESTION_CAPABILITY,
+  NEXT_MESSAGE_SUGGESTION_ROUTES,
+} from "@openbot/contracts/team-protocol/next-message-suggestion-v1";
 import { OPENBOT_CREDITS_EVENTS_CAPABILITY } from "@openbot/contracts/team-protocol/openbot-credits-events-v1";
 import { optionalRouteCodec } from "@openbot/contracts/team-protocol/optional-routes";
 import {
@@ -1629,6 +1633,10 @@ const fakeAgents: TeamApiAgents = {
         }),
       );
     return Effect.succeed(`Answer to ${input.question}`);
+  },
+  suggestNextMessage: (input) => {
+    record("suggestNextMessage", input);
+    return Effect.succeed(input.taskId === undefined ? "Run the tests too" : null);
   },
   saveSkillSuggestion: (input) => {
     record("saveSkillSuggestion", input);
@@ -14210,6 +14218,82 @@ try {
     check(
       "side questions do not reach the chat, the queue or a turn",
       calls.slice(callsBefore).every((entry) => entry.method === "askSideQuestion"),
+      calls.slice(callsBefore).map((entry) => entry.method),
+    );
+  }
+
+  {
+    const suggestionCapabilities = [
+      AGENT_HIDDEN_CAPABILITY,
+      TEAM_QUEUE_EDIT_CAPABILITY,
+      NEXT_MESSAGE_SUGGESTION_CAPABILITY,
+    ];
+    const callsBefore = calls.length;
+    const compatibility = await call("GET", TEAM_API_ROUTES.compatibility, { protocol: TEAM_PROTOCOL_V10 });
+    const older = await call("GET", TEAM_API_ROUTES.compatibility, { protocol: TEAM_PROTOCOL_V9 });
+    check(
+      "the host advertises next-message-suggestion-v1 to a protocol 10 peer only",
+      list(field(compatibility.body, "capabilities")).includes(NEXT_MESSAGE_SUGGESTION_CAPABILITY) &&
+        !list(field(older.body, "capabilities")).includes(NEXT_MESSAGE_SUGGESTION_CAPABILITY),
+      [summary(compatibility), list(field(older.body, "capabilities")).length],
+    );
+    const unsupported = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      json: { agentId: "agent-ada" },
+    });
+    const malformed = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      capabilities: suggestionCapabilities,
+      json: { agentId: "agent-ada", taskId: "" },
+    });
+    check(
+      "a next message request without next-message-suggestion-v1, or with an empty task id, gets 400 and reaches no agent",
+      unsupported.status === 400 && malformed.status === 400 && callsOf("suggestNextMessage").length === 0,
+      [summary(unsupported), summary(malformed)],
+    );
+    const hiddenAgent = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      capabilities: suggestionCapabilities,
+      protocol: 6,
+      json: { agentId: "agent-pi" },
+    });
+    const missingAgent = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      capabilities: suggestionCapabilities,
+      json: { agentId: "agent-gone" },
+    });
+    check(
+      "a next message request for an agent hidden from the client or not on the host gets 404",
+      errorIs(hiddenAgent, 404, sourceText("error.team.agentNotFound")) &&
+        errorIs(missingAgent, 404, sourceText("error.team.agentNotFound")) &&
+        callsOf("suggestNextMessage").length === 0,
+      [summary(hiddenAgent), summary(missingAgent)],
+    );
+    const suggested = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      capabilities: suggestionCapabilities,
+      json: { agentId: "agent-ada" },
+    });
+    const inThread = await call("POST", NEXT_MESSAGE_SUGGESTION_ROUTES.suggest, {
+      token: bobToken,
+      capabilities: suggestionCapabilities,
+      json: { agentId: "agent-ada", taskId: "task-1" },
+    });
+    check(
+      "a member gets the host's suggestion, and a thread with no suggestion gets null",
+      suggested.status === 200 &&
+        field(suggested.body, "text") === "Run the tests too" &&
+        inThread.status === 200 &&
+        field(inThread.body, "text") === null &&
+        isDeepStrictEqual(callsOf("suggestNextMessage"), [
+          [{ agentId: "agent-ada" }],
+          [{ agentId: "agent-ada", taskId: "task-1" }],
+        ]),
+      [summary(suggested), summary(inThread), callsOf("suggestNextMessage")],
+    );
+    check(
+      "next message requests do not reach the chat, the queue or a turn",
+      calls.slice(callsBefore).every((entry) => entry.method === "suggestNextMessage"),
       calls.slice(callsBefore).map((entry) => entry.method),
     );
   }

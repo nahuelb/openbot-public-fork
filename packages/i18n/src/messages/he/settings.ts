@@ -134,6 +134,9 @@ export const messages = {
   "settings.compactMessageActions.title": "פעולות הודעה קומפקטיות",
   "settings.compactMessageActions.description":
     "הצגת תגובה, מענה ועוד לצד הודעה, ואת השעה בין הודעות. כשההגדרה כבויה, כל הפעולות והשעה מוצגות מתחת לכל הודעה.",
+  "settings.nextMessageSuggestions.title": "הצעה להודעה הבאה שלי",
+  "settings.nextMessageSuggestions.description":
+    "אחרי שסוכן עונה, תיבת ההודעה הריקה מציגה הודעה שאפשר לשלוח בהמשך. הקישו Tab כדי להשתמש בה או Escape כדי להסתיר אותה. כל הצעה היא בקשה קצרה נוספת לספק של הסוכן.",
   "settings.busyMessage.title": "הכוונת סוכנים בזמן שהם עובדים",
   "settings.busyMessage.description":
     "הודעות חדשות מצטרפות לעבודה הנוכחית של הסוכן ולא לתור. בסוכנים שלא תומכים בזה, ההודעות ממתינות בתור.",

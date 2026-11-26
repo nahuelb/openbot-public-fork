@@ -138,6 +138,9 @@ export const messages = {
   "settings.compactMessageActions.title": "Kompaktowe akcje wiadomości",
   "settings.compactMessageActions.description":
     "Pokazuje Reaguj, Odpowiedz i Więcej obok wiadomości, a godzinę między wiadomościami. Gdy jest wyłączone, wszystkie akcje i godzina są pod każdą wiadomością.",
+  "settings.nextMessageSuggestions.title": "Podpowiadaj moją następną wiadomość",
+  "settings.nextMessageSuggestions.description":
+    "Gdy agent odpowie, puste pole wiadomości pokazuje wiadomość, którą możesz wysłać jako następną. Naciśnij Tab, aby jej użyć, lub Escape, aby ją ukryć. Każda podpowiedź to jedno dodatkowe krótkie zapytanie do dostawcy agenta.",
   "settings.busyMessage.title": "Kieruj agentami podczas pracy",
   "settings.busyMessage.description":
     "Nowe wiadomości dołączają do bieżącej pracy agenta, a nie do kolejki. W przypadku agentów, które tego nie obsługują, czekają w kolejce.",

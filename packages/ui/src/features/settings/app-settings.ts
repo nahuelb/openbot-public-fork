@@ -42,6 +42,7 @@ export interface GeneralSettingsValue {
   sendShortcut: SendShortcutMode;
   showAgentSteps: boolean;
   compactMessageActions: boolean;
+  nextMessageSuggestions: boolean;
   busyMessageMode: BusyMessageMode;
   agentDefaults: AgentDefaults;
   agentMemoryLimit: AgentMemoryLimit;
@@ -76,6 +77,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsValue = {
   sendShortcut: "enter",
   showAgentSteps: false,
   compactMessageActions: true,
+  nextMessageSuggestions: false,
   busyMessageMode: DEFAULT_BUSY_MESSAGE_MODE,
   agentDefaults: DEFAULT_AGENT_DEFAULTS,
   agentMemoryLimit: DEFAULT_AGENT_MEMORY_LIMIT,

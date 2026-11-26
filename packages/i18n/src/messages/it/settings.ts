@@ -140,6 +140,9 @@ export const messages = {
   "settings.compactMessageActions.title": "Azioni dei messaggi compatte",
   "settings.compactMessageActions.description":
     "Mostra Reagisci, Rispondi e Altro accanto a un messaggio e l’ora tra i messaggi. Se disattivato, tutte le azioni e l’ora compaiono sotto ogni messaggio.",
+  "settings.nextMessageSuggestions.title": "Suggerisci il mio prossimo messaggio",
+  "settings.nextMessageSuggestions.description":
+    "Quando un agente risponde, la casella del messaggio vuota mostra un messaggio che potresti inviare dopo. Premi Tab per usarlo o Esc per nasconderlo. Ogni suggerimento è una breve richiesta in più al provider dell’agente.",
   "settings.busyMessage.title": "Indirizza gli agenti mentre lavorano",
   "settings.busyMessage.description":
     "I nuovi messaggi si uniscono al lavoro in corso dell'agente, non alla coda. Con gli agenti che non lo supportano, restano in coda.",

@@ -65,6 +65,7 @@ import { useConversationController } from "./conversation-controller-context";
 import { composerDraftKey } from "./conversation-keys";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
+import { createNextMessageSuggestion } from "./stores/next-message-store";
 
 const [dismissedCompactions, setDismissedCompactions] = createSignal<Record<string, string>>({});
 const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<string, Record<string, string>>>({});
@@ -315,6 +316,11 @@ export function ConversationComposer() {
       );
     return undefined;
   };
+  const nextMessage = createNextMessageSuggestion({
+    props,
+    inChannel: Boolean(channel),
+    composerEmpty: () => !composerHasContent() && !editingDeliveryId() && sharedVoicePhase() === "idle" && agentReady(),
+  });
   const steers = () => !props.agent || agentSteersTurns(props.agent, props.modelOptions);
   const sendQueued = () => (steers() ? props.onSteerQueuedMessage : props.onSendQueuedMessageNow);
   const routineTurn = () => routineRunsTurn(props.queue?.deliveries, props.activeTurnId);
@@ -864,6 +870,8 @@ export function ConversationComposer() {
               }}
               onSubmit={submitComposer}
               onSteer={steerOnTab()}
+              suggestion={nextMessage.suggestion()}
+              onDismissSuggestion={nextMessage.dismiss}
               sendShortcut={deviceSendShortcut(props.platform)}
               dictation={{ text: voiceLiveText(), final: voicePhase() === "transcribing" }}
               onPasteFiles={(files, selection, text) => pasteFiles(files, selection, undefined, text)}

@@ -124,6 +124,13 @@ export function SettingsGeneralTab(props: SettingsGeneralTabProps) {
               label={i18n.t("settings.compactMessageActions.title")}
               description={i18n.t("settings.compactMessageActions.description")}
             />
+            <SwitchField
+              data-settings-row="settings.nextMessageSuggestions.title"
+              checked={props.value.nextMessageSuggestions}
+              onChange={(checked) => props.onUpdateSetting("nextMessageSuggestions", checked)}
+              label={i18n.t("settings.nextMessageSuggestions.title")}
+              description={i18n.t("settings.nextMessageSuggestions.description")}
+            />
             <Item data-settings-row="settings.externalLinks.title" class="settings-modal-row">
               <ItemContent>
                 <ItemTitle>{i18n.t("settings.externalLinks.title")}</ItemTitle>

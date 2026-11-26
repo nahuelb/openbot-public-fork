@@ -8,6 +8,7 @@ import {
   decodeSaveSkillSuggestionResult,
   type SaveSkillSuggestionInput,
   STORAGE_CAPABILITY,
+  type SuggestNextMessageInput,
   type TeamRealtimeEvent,
   type TestRoutineInput,
 } from "@openbot/contracts/ipc";
@@ -20,6 +21,11 @@ import {
   FEEDBACK_WITHDRAW_ROUTES,
 } from "@openbot/contracts/team-protocol/feedback-withdraw-v1";
 import { LIVE_VOICE_CAPABILITY } from "@openbot/contracts/team-protocol/live-voice-v1";
+import {
+  decodeNextMessageSuggestionResponse,
+  NEXT_MESSAGE_SUGGESTION_CAPABILITY,
+  NEXT_MESSAGE_SUGGESTION_ROUTES,
+} from "@openbot/contracts/team-protocol/next-message-suggestion-v1";
 import { ROUTINE_PAUSE_REASONS_CAPABILITY } from "@openbot/contracts/team-protocol/routine-pause-reasons-v1";
 import { ROUTINE_RESULTS_CAPABILITY } from "@openbot/contracts/team-protocol/routine-results-v1";
 import {
@@ -471,6 +477,16 @@ export function createWebConversationRuntime(
     },
     get sideQuestionThreads() {
       return hasCapability?.(SIDE_QUESTION_THREADS_CAPABILITY) === true;
+    },
+    get suggestNextMessage() {
+      if (!adminRequest || hasCapability?.(NEXT_MESSAGE_SUGGESTION_CAPABILITY) !== true) return undefined;
+      return async (input: SuggestNextMessageInput) =>
+        adminRequest()(
+          "POST",
+          NEXT_MESSAGE_SUGGESTION_ROUTES.suggest,
+          decodeNextMessageSuggestionResponse,
+          input.taskId === undefined ? { agentId: input.agentId } : { agentId: input.agentId, taskId: input.taskId },
+        );
     },
     get withdrawFeedback() {
       if (!adminRequest || hasCapability?.(FEEDBACK_WITHDRAW_CAPABILITY) !== true) return undefined;

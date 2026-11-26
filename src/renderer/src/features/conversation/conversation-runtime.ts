@@ -9,6 +9,7 @@ import type {
   SaveSkillSuggestionInput,
   SaveSkillSuggestionResult,
   SetAgentSessionSettingInput,
+  SuggestNextMessageInput,
   TestRoutineInput,
   WithdrawFeedbackResult,
 } from "@openbot/contracts/ipc";
@@ -90,6 +91,7 @@ export interface ConversationRuntime {
   openUrl: OpenBotDesktopApi["openUrl"];
   askSideQuestion?: ((input: AskSideQuestionInput) => Promise<string>) | undefined;
   sideQuestionThreads?: boolean | undefined;
+  suggestNextMessage?: ((input: SuggestNextMessageInput) => Promise<string | null>) | undefined;
   liveVoice?: CodexLivePort | undefined;
   skillCatalog?: SkillCatalogCalls | undefined;
   withdrawFeedback?: ((input: { agentId: string; messageId: string }) => Promise<WithdrawFeedbackResult>) | undefined;

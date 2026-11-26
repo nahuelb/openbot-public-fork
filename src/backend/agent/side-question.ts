@@ -21,7 +21,7 @@ export function promptJson(value: unknown): string {
   return tagSafe(JSON.stringify(value));
 }
 
-function chatMessage(message: ConversationMessage): boolean {
+export function isChatMessage(message: ConversationMessage): boolean {
   return (
     (message.author === "user" || message.author === "assistant" || message.author === "agent") &&
     message.text.trim().length > 0 &&
@@ -44,7 +44,7 @@ export function chatTranscript(
 ) {
   const entries: { from: string; text: string }[] = [];
   let characters = 0;
-  for (const message of [...messages].filter(chatMessage).reverse()) {
+  for (const message of [...messages].filter(isChatMessage).reverse()) {
     const text = message.text.slice(0, MESSAGE_CHARACTERS);
     if (characters + text.length > budget) break;
     characters += text.length;

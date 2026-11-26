@@ -126,6 +126,7 @@ import type {
   SignOutMcpServerInput,
   StartAgentTaskInput,
   SteerQueuedMessageInput,
+  SuggestNextMessageInput,
   TestChannelRoutineInput,
   TestMcpServerInput,
   TestRoutineInput,
@@ -275,6 +276,13 @@ import {
   startingModel,
   workflowProvider,
 } from "./agent/model-choice";
+import {
+  awaitsUserMessage,
+  NEXT_MESSAGE_CHAT_MESSAGES,
+  NEXT_MESSAGE_SAMPLE_PROMPT,
+  nextMessagePrompt,
+  nextMessageText,
+} from "./agent/next-message-suggestion";
 import {
   type AgentFeedback,
   type AgentMessageSteer,
@@ -3060,6 +3068,69 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     },
     Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "ask side question", cause: failure.cause })),
   ).bind(this);
+
+  readonly suggestNextMessage = Effect.fn("AgentService.suggestNextMessage")(
+    function* (this: AgentService, input: SuggestNextMessageInput) {
+      const agent = this.listAgents().find((candidate) => candidate.id === input.agentId);
+      if (!agent || this.#stopping || this.#runsTurn(agent.id)) return null;
+      const taskId = input.taskId;
+      if (taskId !== undefined && !this.#tasks.has(agent.id, taskId)) return null;
+      const taskThreadId = taskId === undefined ? undefined : this.#tasks.require(agent.id, taskId).threadId;
+      const threadId = taskThreadId ?? agent.threadId;
+      const loaded =
+        taskThreadId === undefined
+          ? this.#conversation.loadedSnapshot(agent.id)
+          : this.#conversation.loadedExecutionSnapshot(taskThreadId);
+      const messages =
+        loaded?.messages ??
+        this.#store.database.readConversationPage(agent.id, threadId, { type: "latest" }, NEXT_MESSAGE_CHAT_MESSAGES)
+          .messages;
+      if (!awaitsUserMessage(messages)) return null;
+      const sampled = yield* this.#sampleNextMessage(agent, threadId);
+      if (sampled !== undefined) return nextMessageText(sampled);
+      yield* this.#providers.ensureProvider(agent.provider);
+      const model = backgroundModel(agent, this.#agentModels(agent));
+      if (!model || this.#stopping || this.#runsTurn(agent.id) || !this.#profileClients.hasSpare()) return null;
+      const client = yield* Effect.try(() =>
+        this.#providers.createProfileClient(agent.provider, agent.providerAccountId),
+      );
+      const text = yield* this.#profileClients.run(client, (cancelled) =>
+        generateTextWithoutTools(
+          client,
+          withBackgroundEffort(model),
+          nextMessagePrompt(agent, messages),
+          cancelled,
+          sideSessionUsageObserver("next-message", this.#store.database.usage, agent.id, agent.provider, model.id),
+        ),
+      );
+      return nextMessageText(text);
+    },
+    Effect.catchCause((cause) =>
+      Effect.sync(() => {
+        logger.warn("Could not suggest a next message.", { error: Cause.squash(cause) });
+        return null;
+      }),
+    ),
+  ).bind(this);
+
+  #sampleNextMessage(agent: AgentSummary, threadId: string | null): Effect.Effect<string | null | undefined> {
+    const client = this.#providers.clientForAgent(agent);
+    const externalThreadId = threadId
+      ? this.#store.database.activeProviderSession(threadId, agent.provider)?.externalSessionId
+      : undefined;
+    if (!client?.running || !client.sampleNextMessage || !externalThreadId) return Effect.succeed(undefined);
+    return client.sampleNextMessage(externalThreadId, NEXT_MESSAGE_SAMPLE_PROMPT).pipe(
+      Effect.catchCause((cause) =>
+        Effect.sync(() => {
+          logger.info("The provider could not sample a next message.", {
+            provider: agent.provider,
+            error: Cause.squash(cause),
+          });
+          return undefined;
+        }),
+      ),
+    );
+  }
 
   readonly #checkFinish = Effect.fn("AgentService.checkFinish")(
     function* (this: AgentService, agentId: string, input: FinishCheckInput) {

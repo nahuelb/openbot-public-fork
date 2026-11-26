@@ -738,6 +738,27 @@
   user-select: none;
 }
 
+.composer-editor-suggestion {
+  display: flex;
+  inset-inline-end: 4px;
+  align-items: flex-start;
+  gap: var(--openbot-space-2);
+  min-width: 0;
+}
+
+.composer-editor-suggestion-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.composer-editor-suggestion-key {
+  flex: none;
+}
+
 .composer-editor-root[data-size="compact"],
 .composer-editor-root[data-size="compact"] .composer-editor-surface {
   min-height: 28px;

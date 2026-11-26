@@ -248,6 +248,21 @@ no such thread. A host without the capability drops the field and reads the chat
 question actions in a side thread. A question pane that is already open there shows the chat's side
 question.
 
+`next-message-suggestion-v1` (protocol 10) adds `POST /v1/agents/next-message-suggestion` with
+`{ agentId, taskId? }` and answers `{ text }`: a short message that the member could send next, or
+null. Any member who can chat with the agent can send it. A client sends it only after it saw a turn of
+the open chat end, and only when the member turned on the suggestions in Settings > General. The host
+answers null while the agent works or when the chat does not end with an answer of the agent. A Codex
+agent predicts the message with `thread/sample` on its loaded thread, which reuses the prompt cache and
+adds no turn. A Claude agent uses the Agent SDK `promptSuggestions` option: after each completed turn,
+Claude Code sends a `prompt_suggestion` with the agent's own model and prompt cache, and the host waits up
+to 45 seconds for it. The option applies only when a query starts, so the first request for a chat turns
+it on for that thread and closes its idle query; the next turn starts the query again with suggestions.
+Claude sends none on the first turn of a session. For another provider, for the first Claude request of
+a chat, or when the Codex sample fails, the host asks the agent's background model with the end of the
+chat and no tools. The host keeps the newest Claude suggestion in memory until the next turn, and the
+chat does not change. A client of a host without the capability shows no suggestion.
+
 ### Live voice
 
 `live-voice-v1` (`team-protocol/live-voice-v1.ts`) lets a member talk to an agent of the host by Codex

@@ -140,6 +140,9 @@ export const messages = {
   "settings.compactMessageActions.title": "Ações de mensagem compactas",
   "settings.compactMessageActions.description":
     "Mostra Reagir, Responder e Mais ao lado de uma mensagem, e a hora entre as mensagens. Desativado, todas as ações e a hora aparecem abaixo de cada mensagem.",
+  "settings.nextMessageSuggestions.title": "Sugerir minha próxima mensagem",
+  "settings.nextMessageSuggestions.description":
+    "Quando um agente responde, a caixa de mensagem vazia mostra uma mensagem que você poderia enviar em seguida. Pressione Tab para usá-la ou Esc para ocultá-la. Cada sugestão é mais uma solicitação curta ao provedor do agente.",
   "settings.busyMessage.title": "Orientar agentes enquanto trabalham",
   "settings.busyMessage.description":
     "Novas mensagens entram no trabalho atual do agente, não na fila. Com agentes que não suportam isso, elas esperam na fila.",

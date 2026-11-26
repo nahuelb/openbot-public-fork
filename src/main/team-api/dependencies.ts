@@ -124,6 +124,7 @@ type TeamApiAgentMethods = Pick<
   | "listConversationReads"
   | "generateProfile"
   | "askSideQuestion"
+  | "suggestNextMessage"
   | "saveSkillSuggestion"
   | "withdrawFeedback"
   | "saveProfile"

@@ -134,6 +134,9 @@ export const messages = defineMessages("settings", {
   "settings.compactMessageActions.title": "Compact message actions",
   "settings.compactMessageActions.description":
     "Show React, Reply and More beside a message, and the time between messages. When this is off, every action and the time show under each message.",
+  "settings.nextMessageSuggestions.title": "Suggest my next message",
+  "settings.nextMessageSuggestions.description":
+    "After an agent answers, the empty message box shows a message that you could send next. Press Tab to use it or Escape to hide it. Each suggestion is one more short request to the agent’s provider.",
   "settings.busyMessage.title": "Steer agents while they work",
   "settings.busyMessage.description":
     "New messages join the agent’s current work, not the queue. Agents that cannot do this keep new messages in the queue.",

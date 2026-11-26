@@ -74,6 +74,7 @@ import { MESSAGE_PINS_ROUTES } from "@openbot/contracts/team-protocol/message-pi
 import { MODEL_STEERING_ROUTES } from "@openbot/contracts/team-protocol/model-steering-v1";
 import { MODEL_VISIBILITY_KEPT_ROUTES } from "@openbot/contracts/team-protocol/model-visibility-kept-v1";
 import { MODEL_VISIBILITY_ROUTES } from "@openbot/contracts/team-protocol/model-visibility-v1";
+import { NEXT_MESSAGE_SUGGESTION_ROUTES } from "@openbot/contracts/team-protocol/next-message-suggestion-v1";
 import { ONEPASSWORD_CONNECTOR_ROUTES } from "@openbot/contracts/team-protocol/onepassword-connector-v1";
 import { PASSWORD_MANAGERS_ROUTES } from "@openbot/contracts/team-protocol/password-managers-v1";
 import { PENDING_APPROVAL_ROUTES } from "@openbot/contracts/team-protocol/pending-approval-v1";
@@ -209,6 +210,7 @@ const PASSIVE_ROUTES: ReadonlySet<string> = new Set([
   AGENT_PLAN_CARD_ROUTES.settings,
   AGENT_BUILTIN_MEMORY_ROUTES.settings,
   CHANNEL_COMPACT_AVAILABILITY_ROUTE,
+  NEXT_MESSAGE_SUGGESTION_ROUTES.suggest,
   AGENT_DEFAULTS_ROUTES.settings,
   AGENT_FAST_MODE_ROUTES.settings,
   AGENT_FAST_MODE_ROUTES.models,

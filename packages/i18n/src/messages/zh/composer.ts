@@ -89,6 +89,8 @@ export const messages = {
   "composer.placeholder.reply": "回复…",
   "composer.placeholder.message": "发消息给 {name}",
   "composer.placeholder.messageAgent": "给助手发消息",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description": "按 Tab 使用建议的消息，按 Esc 隐藏。建议的消息：{text}",
   "composer.add.label": "添加到提示词",
   "composer.add.files": "附加文件",
   "composer.add.teach": "教一项任务",

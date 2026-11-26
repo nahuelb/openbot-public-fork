@@ -93,6 +93,9 @@ export const messages = defineMessages("composer", {
   "composer.placeholder.reply": "Reply…",
   "composer.placeholder.message": "Message {name}",
   "composer.placeholder.messageAgent": "Message agent",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Press Tab to use the suggested message or Escape to hide it. Suggested message: {text}",
   "composer.placeholder.answer": "Type your answer",
   "composer.add.label": "Add to prompt",
   "composer.add.files": "Attach files",

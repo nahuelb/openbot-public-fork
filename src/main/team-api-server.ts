@@ -483,6 +483,7 @@ import { routeMemoryReview } from "./team-api/route-memory-review";
 import { routeMessageDelete } from "./team-api/route-message-delete";
 import { routeMessagePins } from "./team-api/route-message-pins";
 import { routeModelVisibility } from "./team-api/route-model-visibility";
+import { routeNextMessageSuggestion } from "./team-api/route-next-message-suggestion";
 import { routeOnePasswordConnector } from "./team-api/route-onepassword-connector";
 import { routePasswordManagers } from "./team-api/route-password-managers";
 import { routePendingApproval } from "./team-api/route-pending-approval";
@@ -1434,6 +1435,7 @@ export class TeamApiServer {
       if ((await routeConversationFiles(context, this.#options.agents)) === "handled") return;
       if ((await routeThreadMessageSearch(context, this.#options.agents, hidden)) === "handled") return;
       if ((await routeSideQuestion(context, this.#options.agents, hidden)) === "handled") return;
+      if ((await routeNextMessageSuggestion(context, this.#options.agents, hidden)) === "handled") return;
       if ((await routeSkillSuggestionSave(context, this.#options.agents, hidden)) === "handled") return;
       if ((await routeFeedbackWithdraw(context, this.#options.agents, hidden)) === "handled") return;
       if (

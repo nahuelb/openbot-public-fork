@@ -99,6 +99,9 @@ export const messages = {
   "composer.placeholder.reply": "Yanıtla…",
   "composer.placeholder.message": "{name} adlı ajana mesaj gönder",
   "composer.placeholder.messageAgent": "Ajana mesaj gönder",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Önerilen mesajı kullanmak için Tab'a, gizlemek için Escape'e basın. Önerilen mesaj: {text}",
   "composer.placeholder.answer": "Yanıtınızı yazın",
   "composer.add.label": "İsteme ekle",
   "composer.add.files": "Dosya ekle",

@@ -39,6 +39,7 @@ import {
   parseSetAgentNotificationLevelInput,
   parseSetAgentSessionSetting,
   parseSetSidebarPinsInput,
+  parseSuggestNextMessage,
   remoteBrowserSecretResponse,
   type SetSidebarPinsInput,
   type SidebarLayoutAction,
@@ -176,6 +177,11 @@ import {
   MODEL_VISIBILITY_CAPABILITY,
   MODEL_VISIBILITY_ROUTES,
 } from "@openbot/contracts/team-protocol/model-visibility-v1";
+import {
+  decodeNextMessageSuggestionResponse,
+  NEXT_MESSAGE_SUGGESTION_CAPABILITY,
+  NEXT_MESSAGE_SUGGESTION_ROUTES,
+} from "@openbot/contracts/team-protocol/next-message-suggestion-v1";
 import {
   decodePendingApprovalResponse,
   PENDING_APPROVAL_CAPABILITY,
@@ -842,6 +848,20 @@ export function agentIpcHandlers({
               },
               timeoutMs: 150_000,
             }),
+          );
+        },
+      }),
+      suggestNextMessage: scopedHandler(parseSuggestNextMessage, {
+        local: (input) => runCauseEffect(service.suggestNextMessage(input)),
+        remote: async (input, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, NEXT_MESSAGE_SUGGESTION_CAPABILITY)) return null;
+          return runCauseEffect(
+            remoteServers.request(
+              serverId,
+              NEXT_MESSAGE_SUGGESTION_ROUTES.suggest,
+              decodeNextMessageSuggestionResponse,
+              { method: "POST", body: input, timeoutMs: 90_000 },
+            ),
           );
         },
       }),

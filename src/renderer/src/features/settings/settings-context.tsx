@@ -24,6 +24,11 @@ import {
   useCompactMessageActions,
 } from "../../compact-message-actions-preference";
 import { playSoundChoice, readTaskSound, setTaskSound } from "../../completion-sound";
+import {
+  readNextMessageSuggestions,
+  setNextMessageSuggestions,
+  useNextMessageSuggestions,
+} from "../../next-message-suggestions-preference";
 import { usePlatform } from "../../platform";
 import { readRestoreLastWorkspace, writeRestoreLastWorkspace } from "../../restore-workspace-preference";
 import { readSendShortcutMode, setSendShortcutMode, useSendShortcutMode } from "../../send-shortcut-preference";
@@ -142,6 +147,7 @@ const Settings = createSimpleContext({
         restoreLastWorkspace: readRestoreLastWorkspace(),
         showAgentSteps: readShowAgentSteps(),
         compactMessageActions: readCompactMessageActions(),
+        nextMessageSuggestions: readNextMessageSuggestions(),
         soundFeedback: isActionSoundEnabled(),
         soundTheme: readActionSoundTheme(),
       },
@@ -169,6 +175,15 @@ const Settings = createSimpleContext({
       (compact) => {
         setGeneralSettings((current) =>
           current.compactMessageActions === compact ? current : { ...current, compactMessageActions: compact },
+        );
+      },
+    );
+    const nextMessageSuggestions = useNextMessageSuggestions();
+    createEffect(
+      () => nextMessageSuggestions(),
+      (suggest) => {
+        setGeneralSettings((current) =>
+          current.nextMessageSuggestions === suggest ? current : { ...current, nextMessageSuggestions: suggest },
         );
       },
     );
@@ -260,6 +275,9 @@ const Settings = createSimpleContext({
       }
       if (previous.compactMessageActions !== value.compactMessageActions) {
         setCompactMessageActions(value.compactMessageActions);
+      }
+      if (previous.nextMessageSuggestions !== value.nextMessageSuggestions) {
+        setNextMessageSuggestions(value.nextMessageSuggestions);
       }
       if (previous.soundFeedback !== value.soundFeedback || previous.soundTheme !== value.soundTheme) {
         setActionSoundChoice(value.soundFeedback ? value.soundTheme : "off");

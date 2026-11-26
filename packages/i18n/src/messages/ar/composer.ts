@@ -98,6 +98,8 @@ export const messages = {
   "composer.placeholder.reply": "رد…",
   "composer.placeholder.message": "مراسلة {name}",
   "composer.placeholder.messageAgent": "مراسلة الوكيل",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description": "اضغط Tab لاستخدام الرسالة المقترحة أو Escape لإخفائها. الرسالة المقترحة: {text}",
   "composer.placeholder.answer": "اكتب إجابتك",
   "composer.add.label": "إضافة إلى الطلب",
   "composer.add.files": "إرفاق ملفات",

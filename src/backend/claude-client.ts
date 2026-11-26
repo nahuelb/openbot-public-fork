@@ -442,6 +442,18 @@ interface ThreadRuntime {
   mcpConfigFile: string | null;
   settingsFile: string | null;
   stderr: ClaudeStderrTail;
+  promptSuggestions: boolean;
+  promptSuggestion: Deferred.Deferred<string | null> | null;
+}
+
+function endPromptSuggestion(runtime: ThreadRuntime): void {
+  const pending = runtime.promptSuggestion;
+  runtime.promptSuggestion = null;
+  if (pending) Deferred.doneUnsafe(pending, Effect.succeed(null));
+}
+
+function claudePromptSuggestionText(message: ClaudeStreamMessage): string | null {
+  return isString(message.suggestion) ? message.suggestion.trim() || null : null;
 }
 
 const CLAUDE_FAST_SERVICE_TIER = "fast";
@@ -449,6 +461,10 @@ const CLAUDE_FAST_SERVICE_TIER = "fast";
 const AUTH_STATUS_TIMEOUT_MS = 20_000;
 
 const CLAUDE_THREAD_IDLE_RELEASE_MS = 5 * 60_000;
+
+const CLAUDE_PROMPT_SUGGESTION_WAIT_MS = 45_000;
+
+const CLAUDE_PROMPT_SUGGESTION_THREAD_LIMIT = 256;
 
 const CLAUDE_IDLE_THREAD_LIMIT = 1;
 
@@ -547,6 +563,7 @@ function startedTaskOrigin(
 
 interface ClaudeStreamMessage {
   type: string;
+  suggestion?: unknown;
   parent_tool_use_id?: string | null;
   event?: unknown;
   message?: unknown;
@@ -714,6 +731,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     reopen: (threadId, config) => this.#startThread(threadId, config, true),
   });
   readonly #takenPrompts = new Map<string, Set<string>>();
+  readonly #promptSuggestionThreads = new Set<string>();
   readonly #serverRequests = new PendingServerRequests((request) => this.emit("request", request));
   readonly #modelEffortCapabilities = new Map<string, ClaudeEffortCapability>();
   readonly #modelSdkValues = new Map<string, string>();
@@ -819,6 +837,33 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
 
   releaseIdleThreads(): Effect.Effect<void, ProviderClientOperationError> {
     return this.#threads.releaseIdle();
+  }
+
+  readonly sampleNextMessage = Effect.fn("ClaudeAgentClient.sampleNextMessage")(function* (
+    this: ClaudeAgentClient,
+    threadId: string,
+  ): Effect.fn.Return<string | null | undefined, ProviderClientOperationError> {
+    const runtime = this.#threads.get(threadId);
+    if (runtime?.promptSuggestions) {
+      if (!runtime.promptSuggestion) return null;
+      return Option.getOrNull(
+        yield* Deferred.await(runtime.promptSuggestion).pipe(Effect.timeoutOption(CLAUDE_PROMPT_SUGGESTION_WAIT_MS)),
+      );
+    }
+    this.#offerPromptSuggestions(threadId);
+    if (runtime)
+      yield* this.#threads.releaseWhere(
+        (idle) => idle === runtime && idle.config.persistSession && idle.backgroundTasks === 0,
+      );
+    return undefined;
+  });
+
+  #offerPromptSuggestions(threadId: string): void {
+    this.#promptSuggestionThreads.delete(threadId);
+    this.#promptSuggestionThreads.add(threadId);
+    if (this.#promptSuggestionThreads.size <= CLAUDE_PROMPT_SUGGESTION_THREAD_LIMIT) return;
+    const oldest = this.#promptSuggestionThreads.values().next().value;
+    if (oldest !== undefined) this.#promptSuggestionThreads.delete(oldest);
   }
 
   readonly releaseQuietBackgroundThreads = Effect.fn("ClaudeAgentClient.releaseQuietBackgroundThreads")(function* (
@@ -960,6 +1005,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     runtime: ThreadRuntime,
   ): Effect.fn.Return<void, ProviderClientOperationError> {
     const turn = runtime.activeTurn;
+    endPromptSuggestion(runtime);
     runtime.input.close();
     runtime.query.close();
     yield* removeClaudeQueryFile(runtime.mcpConfigFile);
@@ -1671,6 +1717,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       ...(mcpConfigFile ? { "mcp-config": mcpConfigFile } : {}),
     };
     const stderr = new ClaudeStderrTail();
+    const promptSuggestions =
+      this.#promptSuggestionThreads.has(threadId) && !config.profileGeneration && !config.outputSchema;
     const claudeQuery = yield* providerSync(() =>
       this.#createQuery({
         prompt: input,
@@ -1693,6 +1741,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
           strictMcpConfig: true,
           permissionMode: "default",
           includePartialMessages: true,
+          ...(promptSuggestions ? { promptSuggestions } : {}),
           persistSession: config.persistSession,
           additionalDirectories: config.additionalDirectories,
           canUseTool,
@@ -1762,6 +1811,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       mcpConfigFile,
       settingsFile,
       stderr,
+      promptSuggestions,
+      promptSuggestion: null,
     };
     runtime.consume = yield* Effect.forkIn(this.#consume(runtime), this.#scope, { startImmediately: true });
     const initialization = mcpConfigFile ? claudeQuery.initializationResult?.() : undefined;
@@ -1931,6 +1982,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       unprompted && !runtime.endedTaskTurns.includes(null) ? runtime.endedTaskTurns.filter(isString) : [];
     runtime.endedTaskTurns = [];
     if (!unprompted) runtime.subagentLimit = null;
+    endPromptSuggestion(runtime);
     runtime.activeTurn = turn;
     runtime.nextTurnId = null;
     runtime.awaitsResultTurn = false;
@@ -2120,6 +2172,11 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     runtime: ThreadRuntime,
     message: ClaudeStreamMessage,
   ) {
+    if (message.type === "prompt_suggestion") {
+      if (runtime.promptSuggestion && !runtime.activeTurn)
+        Deferred.doneUnsafe(runtime.promptSuggestion, Effect.succeed(claudePromptSuggestionText(message)));
+      return;
+    }
     runtime.lastOutputAt = Date.now();
     if (runtime.activeTurn) runtime.activeTurn.lastActivityAt = runtime.lastOutputAt;
     runtime.answered = true;
@@ -2881,6 +2938,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       },
     });
     runtime.activeTurn = null;
+    endPromptSuggestion(runtime);
+    if (runtime.promptSuggestions && status === "completed") runtime.promptSuggestion = Deferred.makeUnsafe();
     if (runtime.unreadSteers.size > 0) this.#threads.awaitOwnTurn(runtime);
     else yield* this.#threads.markIdle(runtime);
   });

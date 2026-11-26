@@ -98,6 +98,9 @@ export const messages = {
   "composer.placeholder.reply": "Odpowiedz…",
   "composer.placeholder.message": "Wiadomość do: {name}",
   "composer.placeholder.messageAgent": "Wiadomość do agenta",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Naciśnij Tab, aby użyć podpowiedzianej wiadomości, lub Escape, aby ją ukryć. Podpowiedziana wiadomość: {text}",
   "composer.placeholder.answer": "Wpisz odpowiedź",
   "composer.add.label": "Dodaj do promptu",
   "composer.add.files": "Załącz pliki",

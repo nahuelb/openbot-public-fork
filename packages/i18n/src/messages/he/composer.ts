@@ -95,6 +95,9 @@ export const messages = {
   "composer.placeholder.reply": "תשובה…",
   "composer.placeholder.message": "הודעה אל {name}",
   "composer.placeholder.messageAgent": "הודעה אל הסוכן",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "הקישו Tab כדי להשתמש בהודעה המוצעת או Escape כדי להסתיר אותה. הודעה מוצעת: {text}",
   "composer.placeholder.answer": "הקלדת התשובה",
   "composer.add.label": "הוספה להנחיה",
   "composer.add.files": "צירוף קבצים",

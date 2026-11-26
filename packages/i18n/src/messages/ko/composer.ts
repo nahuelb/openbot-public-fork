@@ -92,6 +92,9 @@ export const messages = {
   "composer.placeholder.reply": "답장…",
   "composer.placeholder.message": "{name}에게 메시지 보내기",
   "composer.placeholder.messageAgent": "에이전트에게 메시지 보내기",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Tab 키를 눌러 제안된 메시지를 사용하거나 Esc 키를 눌러 숨기세요. 제안된 메시지: {text}",
   "composer.add.label": "프롬프트에 추가",
   "composer.add.files": "파일 첨부",
   "composer.add.teach": "작업 가르치기",

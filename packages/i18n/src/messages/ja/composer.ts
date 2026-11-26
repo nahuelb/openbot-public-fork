@@ -95,6 +95,9 @@ export const messages = {
   "composer.placeholder.reply": "返信…",
   "composer.placeholder.message": "{name} にメッセージを送る",
   "composer.placeholder.messageAgent": "エージェントにメッセージを送る",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Tab キーで提案されたメッセージを使用し、Esc キーで非表示にします。提案されたメッセージ: {text}",
   "composer.placeholder.answer": "回答を入力",
   "composer.add.label": "プロンプトに追加",
   "composer.add.files": "ファイルを添付",

@@ -134,6 +134,9 @@ export const messages = {
   "settings.compactMessageActions.title": "إجراءات رسائل مختصرة",
   "settings.compactMessageActions.description":
     "يعرض التفاعل والرد والمزيد بجانب الرسالة، والوقت بين الرسائل. عند إيقافه تظهر كل الإجراءات والوقت تحت كل رسالة.",
+  "settings.nextMessageSuggestions.title": "اقتراح رسالتي التالية",
+  "settings.nextMessageSuggestions.description":
+    "بعد أن يرد الوكيل، يعرض مربع الرسالة الفارغ رسالة قد ترسلها بعد ذلك. اضغط Tab لاستخدامها أو Escape لإخفائها. كل اقتراح هو طلب قصير إضافي إلى مزوّد الوكيل.",
   "settings.busyMessage.title": "توجيه الوكلاء أثناء عملهم",
   "settings.busyMessage.description":
     "تنضم الرسائل الجديدة إلى العمل الحالي للوكيل، لا إلى قائمة الانتظار. مع الوكلاء الذين لا يدعمون ذلك، تنتظر الرسائل في قائمة الانتظار.",

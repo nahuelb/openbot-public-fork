@@ -97,6 +97,9 @@ export const messages = {
   "composer.placeholder.reply": "Rispondi…",
   "composer.placeholder.message": "Scrivi a {name}",
   "composer.placeholder.messageAgent": "Scrivi all'agente",
+  "composer.suggestion.acceptKey": "Tab",
+  "composer.suggestion.description":
+    "Premi Tab per usare il messaggio suggerito o Esc per nasconderlo. Messaggio suggerito: {text}",
   "composer.placeholder.answer": "Scrivi la tua risposta",
   "composer.add.label": "Aggiungi al prompt",
   "composer.add.files": "Allega file",

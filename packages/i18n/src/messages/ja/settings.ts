@@ -138,6 +138,9 @@ export const messages = {
   "settings.compactMessageActions.title": "コンパクトなメッセージ操作",
   "settings.compactMessageActions.description":
     "メッセージの横にリアクション、返信、その他を表示し、メッセージの間に時刻を表示します。オフにすると、すべての操作と時刻が各メッセージの下に表示されます。",
+  "settings.nextMessageSuggestions.title": "次のメッセージを提案",
+  "settings.nextMessageSuggestions.description":
+    "エージェントが返信すると、空のメッセージ欄に次に送れそうなメッセージが表示されます。Tab キーで使用し、Esc キーで非表示にします。提案のたびに、エージェントのプロバイダーへ短いリクエストが 1 回追加されます。",
   "settings.busyMessage.title": "作業中のエージェントの方向を修正",
   "settings.busyMessage.description":
     "新しいメッセージはキューに入らず、エージェントの現在の作業に加わります。対応していないエージェントでは、キューで待機します。",

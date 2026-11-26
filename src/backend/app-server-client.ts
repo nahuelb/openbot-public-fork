@@ -62,6 +62,7 @@ const LINUX_SANDBOX_FAILURE =
 const CODEX_APP_SANDBOX_ENV = "CODEX_WINDOWS_REGISTERED_CORE";
 const LINUX_SANDBOX_PROBE_TIMEOUT_MS = 10_000;
 const LINUX_SANDBOX_PROBE_OUTPUT_LIMIT = 64 * 1024;
+const THREAD_SAMPLE_TIMEOUT_MS = 60_000;
 const decodeBackgroundTerminals = Schema.decodeUnknownSync(Schema.Struct({ data: Schema.Array(Schema.Unknown) }));
 const SUBAGENT_OWNER_TOOLS: ReadonlySet<unknown> = new Set(["spawnAgent", "resumeAgent", "sendInput"]);
 const CODEX_STOP_GRACE_MS = 10_000;
@@ -319,6 +320,22 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
       decodeTurnHistoryPage,
     );
     return page.data[0]?.id ?? null;
+  });
+
+  readonly sampleNextMessage = Effect.fn("CodexAppServer.sampleNextMessage")(function* (
+    this: CodexAppServerClient,
+    threadId: string,
+    prompt: string,
+  ) {
+    const expectedTurnId = yield* this.newestTurnId(threadId);
+    if (!expectedTurnId) return null;
+    const sample = yield* this.request(
+      "thread/sample",
+      { threadId, expectedTurnId, prompt, effort: "low" },
+      decodeThreadSample,
+      THREAD_SAMPLE_TIMEOUT_MS,
+    );
+    return sample.text;
   });
 
   readonly nameThread = Effect.fn("CodexAppServer.nameThread")(function* (
@@ -993,6 +1010,11 @@ function withoutTurnContextParams(params: unknown): DynamicRecord {
     ...rest
   } = params;
   return rest;
+}
+
+function decodeThreadSample(value: unknown): { text: string | null } {
+  const record = decodeRecordResponse(value);
+  return { text: nullableString(record.text, "thread sample text") };
 }
 
 function decodeTurnHistoryPage(value: unknown): HistoryTurnPage {

@@ -141,6 +141,9 @@ export const messages = {
   "settings.compactMessageActions.title": "Kompakte Nachrichtenaktionen",
   "settings.compactMessageActions.description":
     "Zeigt Reagieren, Antworten und Mehr neben einer Nachricht und die Uhrzeit zwischen den Nachrichten. Ist es aus, stehen alle Aktionen und die Uhrzeit unter jeder Nachricht.",
+  "settings.nextMessageSuggestions.title": "Meine nächste Nachricht vorschlagen",
+  "settings.nextMessageSuggestions.description":
+    "Wenn ein Agent antwortet, zeigt das leere Nachrichtenfeld eine Nachricht, die du als Nächstes senden könntest. Drücke Tab, um sie zu übernehmen, oder Escape, um sie auszublenden. Jeder Vorschlag ist eine weitere kurze Anfrage an den Anbieter des Agenten.",
   "settings.busyMessage.title": "Agenten während der Arbeit steuern",
   "settings.busyMessage.description":
     "Neue Nachrichten fließen in die aktuelle Arbeit des Agenten ein, nicht in die Warteschlange. Bei Agenten, die das nicht können, warten sie in der Warteschlange.",

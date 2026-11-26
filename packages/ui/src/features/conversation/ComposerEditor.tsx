@@ -7,7 +7,7 @@ import {
 } from "@openbot/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { DraftAttachment } from "@openbot/contracts/ipc";
-import { AppWindow, Badge, Blocks, Listbox, Puzzle, Split, UsersRound } from "@openbot/ui";
+import { AppWindow, Badge, Blocks, Kbd, Listbox, Puzzle, Split, UsersRound } from "@openbot/ui";
 import { usesTouchLayout } from "@openbot/ui/utils";
 import { Dynamic, type JSX, Portal } from "@solidjs/web";
 import {
@@ -116,6 +116,8 @@ interface ComposerEditorProps {
   onValueChange: (value: string) => void;
   onSubmit: () => void;
   onSteer?: (() => void) | undefined;
+  suggestion?: string | undefined;
+  onDismissSuggestion?: (() => void) | undefined;
   sendShortcut?: SendShortcut | undefined;
   onOpenAttachment?: ((attachment: DraftAttachment) => void) | undefined;
   onPasteFiles?:
@@ -920,6 +922,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
     const sendShortcut: SendShortcut = props.sendShortcut ?? "enter";
     if (isComposing || event.isComposing || event.keyCode === 229 || event.key === "Process") return;
     if (handleMentionPickerKeyDown(event)) return;
+    if (handleSuggestionKeyDown(event)) return;
     if (event.key === "Tab" && props.onSteer && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       props.onSteer();
@@ -971,6 +974,29 @@ export function ComposerEditor(props: ComposerEditorProps) {
       event.preventDefault();
       props.onSubmit();
     }
+  }
+
+  function shownSuggestion(): string | undefined {
+    return props.value || dictating() ? undefined : props.suggestion;
+  }
+
+  function handleSuggestionKeyDown(event: KeyboardEvent): boolean {
+    const suggestion = shownSuggestion();
+    if (!suggestion || !editor || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return false;
+    if (event.key === "Tab") {
+      event.preventDefault();
+      insertPlainText(editor, suggestion);
+      emitValue();
+      placeCaretAtEnd(editor);
+      scheduleCaretScroll();
+      return true;
+    }
+    if (event.key === "Escape" && props.onDismissSuggestion) {
+      event.preventDefault();
+      props.onDismissSuggestion();
+      return true;
+    }
+    return false;
   }
 
   function removeTrailingLineBreak(): boolean {
@@ -1074,9 +1100,21 @@ export function ComposerEditor(props: ComposerEditorProps) {
   return (
     <div class="composer-editor-root" data-size={props.size ?? "default"} data-dictating={dictating() ? "" : undefined}>
       <Show when={!props.value && !dictating()}>
-        <span class="composer-editor-placeholder" aria-hidden="true">
-          {props.placeholder}
-        </span>
+        <Show
+          when={props.suggestion}
+          fallback={
+            <span class="composer-editor-placeholder" aria-hidden="true">
+              {props.placeholder}
+            </span>
+          }
+        >
+          {(suggestion) => (
+            <span class="composer-editor-placeholder composer-editor-suggestion" aria-hidden="true">
+              <span class="composer-editor-suggestion-text">{suggestion()}</span>
+              <Kbd class="composer-editor-suggestion-key">{t("composer.suggestion.acceptKey")}</Kbd>
+            </span>
+          )}
+        </Show>
       </Show>
       {/* biome-ignore lint/a11y/useSemanticElements: contenteditable is required for inline agent chips. */}
       {/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2 uses the lowercase tabindex DOM attribute. */}
@@ -1092,7 +1130,10 @@ export function ComposerEditor(props: ComposerEditorProps) {
         aria-autocomplete={props.disabled ? undefined : "list"}
         aria-haspopup={props.disabled ? undefined : "listbox"}
         aria-controls={activePickerOptionId() ? pickerListId : undefined}
-        aria-keyshortcuts={props.onSteer ? "Tab" : undefined}
+        aria-keyshortcuts={props.onSteer || shownSuggestion() ? "Tab" : undefined}
+        aria-description={
+          shownSuggestion() ? t("composer.suggestion.description", { text: shownSuggestion() ?? "" }) : undefined
+        }
         spellcheck="true"
         data-cuelume-type=""
         onFocus={ensureEditorSelection}

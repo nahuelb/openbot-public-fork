@@ -8,6 +8,7 @@ export interface ConversationPort {
     | "readAgentSessionSettings"
     | "listAgentNotificationLevels"
     | "askSideQuestion"
+    | "suggestNextMessage"
     | "saveSkillSuggestion"
     | "setAgentSessionSetting"
     | "resetAgentSessionSetting"
