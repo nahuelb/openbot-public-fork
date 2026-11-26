@@ -276,6 +276,10 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteBody":
     "Ihre Fragen und Antworten sind nur auf diesem Telefon. Du kannst sie nicht wiederherstellen.",
   "mobile.chat.sideQuestion.notFound": "Dieser Agent ist nicht mehr auf dem Server.",
+  "mobile.chat.nextMessage.use": "Vorgeschlagene Nachricht verwenden: {text}",
+  "mobile.chat.nextMessage.hide": "Vorgeschlagene Nachricht ausblenden",
+  "mobile.chat.nextMessage.unsupported":
+    "Dieser Host kann keine Nachrichten vorschlagen. Aktualisiere OpenBot auf dem Host.",
   "mobile.chat.sideQuestion.unsupported":
     "Dieser Host kann keine Nebenfragen beantworten. Aktualisiere OpenBot auf dem Host.",
   "mobile.chat.pins.title": "Angeheftete Nachrichten",

@@ -291,6 +291,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Kapalı",
   "mobile.settings.conversations.swipeFooter":
     "Bir ajanın sohbetinde Geri'nin tersine kaydırmak bunu açar. Aynı kaydırma bir mesajda mesajların saatlerini gösterir.",
+  "mobile.settings.conversations.nextMessage": "Sonraki mesajımı öner",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Bir ajan yanıt verdiğinde mesaj kutusunun üstünde, sonra gönderebileceğiniz bir mesaj görünür. Kutuya koymak için ona dokunun. Her öneri, ajanın sağlayıcısına yapılan kısa bir istek daha demektir.",
   "mobile.settings.conversations.pullInfo": "Bilgi için yukarı çek",
   "mobile.settings.conversations.pullInfoFooter":
     "Bir sohbet, kanal veya mesaj dizisinde son mesajın ötesine yukarı çekip bırakarak bilgisini açın.",

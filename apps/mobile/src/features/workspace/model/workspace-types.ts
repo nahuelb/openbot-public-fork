@@ -164,6 +164,7 @@ import type {
   StartWhatsAppLinkInput,
   StorageDisk,
   StorageUsage,
+  SuggestNextMessageInput,
   UninstallSkillInput,
   UpdateAgentAdminSettingsInput,
   UpdateAgentBackupModelsInput,
@@ -752,6 +753,7 @@ export interface MobileWorkspaceContextValue {
   canAttachThreadFiles: (serverId: string) => boolean;
   canPinMessages: (serverId: string) => boolean;
   canAskSideQuestion: (serverId: string) => boolean;
+  canSuggestNextMessage: (serverId: string) => boolean;
   canBranchThreads: (serverId: string) => boolean;
   canUseWorkflows: (serverId: string) => boolean;
   listWorkflows: (serverId: string) => Promise<WorkflowSummary[]>;
@@ -807,6 +809,7 @@ export interface MobileWorkspaceContextValue {
   loadMessagePins: (agentId: string, serverId: string) => Promise<PinnedMessagesSnapshot>;
   setMessagePinned: (input: SetMessagePinnedInput, serverId: string) => Promise<PinnedMessagesSnapshot>;
   askSideQuestion: (input: AskSideQuestionInput, serverId: string) => Promise<string>;
+  suggestNextMessage: (input: SuggestNextMessageInput, serverId: string) => Promise<string | null>;
   respondToTaskPrompt: (input: RespondToPromptInput, serverId: string) => Promise<void>;
   loadConversation: (agentId: string, serverId?: string) => Promise<ConversationSnapshot>;
   loadConversationAround: (agentId: string, messageId: string, serverId?: string) => Promise<boolean>;
@@ -879,6 +882,7 @@ export type MobileWorkspaceCapabilityCheck =
   | "canAttachThreadFiles"
   | "canPinMessages"
   | "canAskSideQuestion"
+  | "canSuggestNextMessage"
   | "canBranchThreads"
   | "canUseWorkflows"
   | "canUseWorkflowGitHub"

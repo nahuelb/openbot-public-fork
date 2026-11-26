@@ -295,6 +295,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "オフ",
   "mobile.settings.conversations.swipeFooter":
     "エージェントのチャットで「戻る」と逆方向にスワイプすると、これが開きます。メッセージ上で同じ方向にスワイプすると、メッセージの時刻が表示されます。",
+  "mobile.settings.conversations.nextMessage": "次のメッセージを提案",
+  "mobile.settings.conversations.nextMessageFooter":
+    "エージェントが返信すると、次に送れそうなメッセージがメッセージ欄の上に表示されます。タップすると欄に入ります。提案のたびに、エージェントのプロバイダーへ短いリクエストが 1 回追加されます。",
   "mobile.settings.conversations.pullInfo": "上に引いて情報を表示",
   "mobile.settings.conversations.pullInfoFooter":
     "チャット、チャンネル、スレッドで最新のメッセージより先まで上に引いて離すと、その情報が開きます。",

@@ -302,6 +302,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Wyłączone",
   "mobile.settings.conversations.swipeFooter":
     "Przesunięcie w stronę przeciwną do Wstecz w czacie agenta otwiera to. To samo przesunięcie na wiadomości pokazuje godziny wiadomości.",
+  "mobile.settings.conversations.nextMessage": "Podpowiadaj moją następną wiadomość",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Gdy agent odpowie, nad polem wiadomości pojawia się wiadomość, którą możesz wysłać jako następną. Stuknij ją, aby wstawić ją do pola. Każda podpowiedź to jedno dodatkowe krótkie zapytanie do dostawcy agenta.",
   "mobile.settings.conversations.pullInfo": "Pociągnięcie w górę: informacje",
   "mobile.settings.conversations.pullInfoFooter":
     "Pociągnij w górę za ostatnią wiadomość w czacie, kanale lub wątku i puść, aby otworzyć informacje.",

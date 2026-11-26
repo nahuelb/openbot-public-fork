@@ -333,6 +333,9 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteBody":
     "Jego pytania i odpowiedzi są tylko na tym telefonie. Nie można ich przywrócić.",
   "mobile.chat.sideQuestion.notFound": "Tego agenta nie ma już na serwerze.",
+  "mobile.chat.nextMessage.use": "Użyj podpowiedzianej wiadomości: {text}",
+  "mobile.chat.nextMessage.hide": "Ukryj podpowiedzianą wiadomość",
+  "mobile.chat.nextMessage.unsupported": "Ten host nie może podpowiadać wiadomości. Zaktualizuj OpenBot na hoście.",
   "mobile.chat.sideQuestion.unsupported":
     "Ten host nie może odpowiadać na pytania poboczne. Zaktualizuj OpenBot na hoście.",
   "mobile.chat.pins.title": "Przypięte wiadomości",

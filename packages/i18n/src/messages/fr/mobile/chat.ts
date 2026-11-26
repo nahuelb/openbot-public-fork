@@ -276,6 +276,9 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteBody":
     "Ses questions et réponses ne sont que sur ce téléphone. Vous ne pourrez pas les récupérer.",
   "mobile.chat.sideQuestion.notFound": "Cet agent n’est plus sur le serveur.",
+  "mobile.chat.nextMessage.use": "Utiliser le message suggéré : {text}",
+  "mobile.chat.nextMessage.hide": "Masquer le message suggéré",
+  "mobile.chat.nextMessage.unsupported": "Cet hôte ne peut pas suggérer de messages. Mettez à jour OpenBot sur l’hôte.",
   "mobile.chat.sideQuestion.unsupported":
     "Cet hôte ne peut pas répondre aux questions annexes. Mettez à jour OpenBot sur l’hôte.",
   "mobile.chat.pins.title": "Messages épinglés",

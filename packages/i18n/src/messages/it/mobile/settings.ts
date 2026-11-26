@@ -294,6 +294,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Disattivato",
   "mobile.settings.conversations.swipeFooter":
     "Uno scorrimento opposto a Indietro nella chat di un agente apre questo. Lo stesso scorrimento su un messaggio mostra l’ora dei messaggi.",
+  "mobile.settings.conversations.nextMessage": "Suggerisci il mio prossimo messaggio",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Quando un agente risponde, sopra la casella del messaggio appare un messaggio che potresti inviare dopo. Toccalo per inserirlo nella casella. Ogni suggerimento è una breve richiesta in più al provider dell’agente.",
   "mobile.settings.conversations.pullInfo": "Trascina in su per le info",
   "mobile.settings.conversations.pullInfoFooter":
     "In una chat, un canale o un thread trascina in su oltre l’ultimo messaggio e rilascia per aprirne le info.",

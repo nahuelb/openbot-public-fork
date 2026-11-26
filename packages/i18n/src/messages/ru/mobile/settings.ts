@@ -302,6 +302,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Выкл.",
   "mobile.settings.conversations.swipeFooter":
     "Свайп в сторону, обратную «Назад», в чате агента открывает это. Тот же свайп по сообщению показывает время сообщений.",
+  "mobile.settings.conversations.nextMessage": "Предлагать моё следующее сообщение",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Когда агент ответит, над полем сообщения появится сообщение, которое вы могли бы отправить следующим. Нажмите на него, чтобы вставить его в поле. Каждая подсказка — это ещё один короткий запрос к провайдеру агента.",
   "mobile.settings.conversations.pullInfo": "Потянуть вверх: сведения",
   "mobile.settings.conversations.pullInfoFooter":
     "Потяните вверх за последнее сообщение в чате, канале или ветке и отпустите, чтобы открыть сведения.",

@@ -286,6 +286,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "כבוי",
   "mobile.settings.conversations.swipeFooter":
     "החלקה בכיוון ההפוך לחזרה בצ׳אט של סוכן פותחת את זה. אותה החלקה על הודעה מציגה את שעות ההודעות.",
+  "mobile.settings.conversations.nextMessage": "הצעה להודעה הבאה שלי",
+  "mobile.settings.conversations.nextMessageFooter":
+    "אחרי שסוכן עונה, מעל תיבת ההודעה מופיעה הודעה שאפשר לשלוח בהמשך. הקישו עליה כדי להכניס אותה לתיבה. כל הצעה היא בקשה קצרה נוספת לספק של הסוכן.",
   "mobile.settings.conversations.pullInfo": "משיכה למעלה למידע",
   "mobile.settings.conversations.pullInfoFooter":
     "משכו למעלה מעבר להודעה האחרונה בצ׳אט, בערוץ או בשרשור ושחררו כדי לפתוח את המידע שלו.",

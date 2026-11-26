@@ -267,6 +267,9 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteTitle": "이 곁다리 질문을 삭제할까요?",
   "mobile.chat.sideQuestion.deleteBody": "질문과 답변은 이 휴대폰에만 있어요. 되돌릴 수 없어요.",
   "mobile.chat.sideQuestion.notFound": "이 에이전트는 더 이상 서버에 없어요.",
+  "mobile.chat.nextMessage.use": "제안된 메시지 사용: {text}",
+  "mobile.chat.nextMessage.hide": "제안된 메시지 숨기기",
+  "mobile.chat.nextMessage.unsupported": "이 호스트는 메시지를 제안할 수 없어요. 호스트의 OpenBot을 업데이트하세요.",
   "mobile.chat.sideQuestion.unsupported":
     "이 호스트는 곁다리 질문에 답할 수 없어요. 호스트의 OpenBot을 업데이트하세요.",
   "mobile.chat.pins.title": "고정된 메시지",

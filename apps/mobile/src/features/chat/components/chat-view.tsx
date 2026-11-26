@@ -92,6 +92,7 @@ import { type OutboxMessage, outboxChatKey, outboxChatMessage, outboxRowId, outb
 import type { OutboxDraft, OutboxStore } from "../model/outbox-store";
 import { queueReceiptMessages, queueRowsWithHeldEdit } from "../model/queue-edit-draft";
 import { retainConfirmedAttachments } from "../model/upload-chat-attachments";
+import { useNextMessageSuggestion } from "../model/use-next-message-suggestion";
 import { voiceAccent, voicePalette } from "../model/voice-palette";
 import { rememberImageDimensions } from "./attachment-preview";
 import {
@@ -104,6 +105,7 @@ import {
 import { ChatAttachmentPanel } from "./chat-attachment-panel";
 import { ChatBackdropLayer, useChatBackdropBase } from "./chat-backdrop-layer";
 import { ChatBackdropUndo } from "./chat-backdrop-undo";
+import { ChatNextMessageSuggestion } from "./chat-next-message-suggestion";
 import type { OutboxRowStatus } from "./chat-outbox-status";
 import { ChatQueueButton } from "./chat-queue-button";
 import { ChatSelectionBar } from "./chat-selection-bar";
@@ -201,6 +203,7 @@ function outboxRow(outbox: OutboxStore, message: OutboxMessage): ChatBubbleMessa
 const OPEN_TRANSITION_DEADLINE_MS = 700;
 
 const NO_TURN_IDS: readonly string[] = [];
+const NO_MESSAGES: readonly ConversationMessage[] = [];
 
 function finishedTurnIdsOf(messages: readonly ConversationMessage[], activeTurnId: string | null): string[] {
   const ids = new Set<string>();
@@ -797,6 +800,35 @@ export function ChatView({
     !secretRequest && !voiceOpen && !dictating && !attachments.menuOpen && questionForm?.question?.isSecret
       ? questionForm
       : undefined;
+  const { text: nextMessageText, dismiss: dismissNextMessage } = useNextMessageSuggestion({
+    serverId: target.serverId,
+    agentId: target.kind === "agent" && !readOnly ? target.id : null,
+    messages: conversation?.messages ?? NO_MESSAGES,
+    activeTurnId,
+    draftEmpty: !draft.trim() && composerAttachments.items.length === 0,
+  });
+  const nextMessageShown =
+    nextMessageText !== undefined &&
+    canSend &&
+    !notice &&
+    !selection &&
+    !replyTarget &&
+    !answersQuestion &&
+    !secretRequest &&
+    !secretQuestion &&
+    !voiceOpen &&
+    !dictating &&
+    !attachments.menuOpen &&
+    !suggestionsOpen &&
+    !draft.trim();
+  const applyNextMessage = useCallback(
+    (text: string) => {
+      dismissNextMessage();
+      setDraft(text);
+      setAnswerFocusVersion((version) => version + 1);
+    },
+    [dismissNextMessage, setDraft],
+  );
   const dark = useColorScheme() === "dark";
   const backdropBase = useChatBackdropBase();
   const pickedBackground = useChatBackgroundColor();
@@ -1399,6 +1431,15 @@ export function ChatView({
                     pending={queuePending}
                     liquidGlassAvailable={liquidGlassAvailable}
                     fallbackBackground={fieldBackground}
+                  />
+                ) : null}
+                {nextMessageShown && nextMessageText ? (
+                  <ChatNextMessageSuggestion
+                    text={nextMessageText}
+                    liquidGlassAvailable={liquidGlassAvailable}
+                    fallbackBackground={fieldBackground}
+                    onUse={applyNextMessage}
+                    onDismiss={dismissNextMessage}
                   />
                 ) : null}
                 <ChatSelectionBar

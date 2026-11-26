@@ -290,6 +290,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "끔",
   "mobile.settings.conversations.swipeFooter":
     "에이전트 채팅에서 뒤로와 반대 방향으로 스와이프하면 이 항목이 열립니다. 메시지에서 같은 방향으로 스와이프하면 메시지 시간이 표시됩니다.",
+  "mobile.settings.conversations.nextMessage": "다음 메시지 제안",
+  "mobile.settings.conversations.nextMessageFooter":
+    "에이전트가 답하면 다음에 보낼 만한 메시지가 메시지 상자 위에 표시됩니다. 탭하면 상자에 들어갑니다. 제안할 때마다 에이전트의 제공업체에 짧은 요청이 한 번 더 전송됩니다.",
   "mobile.settings.conversations.pullInfo": "위로 당겨 정보 보기",
   "mobile.settings.conversations.pullInfoFooter":
     "채팅, 채널 또는 스레드에서 최신 메시지 너머로 위로 당긴 뒤 놓으면 정보가 열립니다.",
