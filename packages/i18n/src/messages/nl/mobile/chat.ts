@@ -234,6 +234,9 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteBody":
     "De vragen en antwoorden staan alleen op deze telefoon. Je kunt ze niet terugkrijgen.",
   "mobile.chat.sideQuestion.notFound": "Deze agent staat niet meer op de server.",
+  "mobile.chat.nextMessage.use": "Voorgesteld bericht gebruiken: {text}",
+  "mobile.chat.nextMessage.hide": "Voorgesteld bericht verbergen",
+  "mobile.chat.nextMessage.unsupported": "Deze host kan geen berichten voorstellen. Werk OpenBot bij op de host.",
   "mobile.chat.sideQuestion.unsupported": "Deze host kan geen zijvragen beantwoorden. Werk OpenBot bij op de host.",
   "mobile.chat.pins.title": "Vastgemaakte berichten",
   "mobile.chat.pins.emptyTitle": "Geen vastgemaakte berichten",

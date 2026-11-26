@@ -276,6 +276,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "关闭",
   "mobile.settings.conversations.swipeFooter":
     "在助手聊天中朝返回的反方向滑动会打开此项。在消息上同样滑动会显示消息的时间。",
+  "mobile.settings.conversations.nextMessage": "建议我的下一条消息",
+  "mobile.settings.conversations.nextMessageFooter":
+    "智能体回复后，消息框上方会显示一条你接下来可能发送的消息。轻点即可放入消息框。每条建议都会向智能体的提供商多发送一次简短请求。",
   "mobile.settings.conversations.pullInfo": "上拉查看信息",
   "mobile.settings.conversations.pullInfoFooter": "在聊天、频道或话题中越过最新消息继续上拉并松开，即可打开其信息。",
   "mobile.settings.conversations.fullQualityPhotos": "以原始画质发送照片",

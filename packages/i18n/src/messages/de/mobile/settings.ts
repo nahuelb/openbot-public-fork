@@ -299,6 +299,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Aus",
   "mobile.settings.conversations.swipeFooter":
     "Ein Wischen weg von Zurück im Chat eines Agenten öffnet dies. Dasselbe Wischen auf einer Nachricht zeigt die Uhrzeiten der Nachrichten.",
+  "mobile.settings.conversations.nextMessage": "Meine nächste Nachricht vorschlagen",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Wenn ein Agent antwortet, erscheint über dem Nachrichtenfeld eine Nachricht, die du als Nächstes senden könntest. Tippe darauf, um sie ins Feld zu übernehmen. Jeder Vorschlag ist eine weitere kurze Anfrage an den Anbieter des Agenten.",
   "mobile.settings.conversations.pullInfo": "Nach oben ziehen für Info",
   "mobile.settings.conversations.pullInfoFooter":
     "Ziehe in einem Chat, Kanal oder Thread über die letzte Nachricht hinaus nach oben und lass los, um die Info zu öffnen.",

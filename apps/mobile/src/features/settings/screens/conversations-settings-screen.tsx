@@ -21,13 +21,24 @@ import {
 import { saveLargeFilePreference, useLargeFilePreference } from "@/features/settings/model/large-files";
 import { useMotionPreferences } from "@/features/settings/model/motion";
 import { saveMotionPreference } from "@/features/settings/model/motion-storage";
+import {
+  saveNextMessageSuggestionsPreference,
+  useNextMessageSuggestionsPreference,
+} from "@/features/settings/model/next-message-suggestions";
 import { savePhotoQualityPreference, usePhotoQualityPreference } from "@/features/settings/model/photo-quality";
 import { haptics } from "@/shared/lib/haptics";
 import { useReducedMotion } from "@/shared/lib/motion";
 import { useText } from "@/shared/lib/text";
 import { END_X } from "@/shared/lib/text-direction";
 
-type ConversationSetting = "compactComposer" | "swipe" | "pull" | "largeFiles" | "photoQuality" | "camera";
+type ConversationSetting =
+  | "compactComposer"
+  | "nextMessage"
+  | "swipe"
+  | "pull"
+  | "largeFiles"
+  | "photoQuality"
+  | "camera";
 
 function withoutSetting(
   settings: ReadonlySet<ConversationSetting>,
@@ -58,6 +69,7 @@ export function ConversationsSettingsScreen() {
 
   const motion = useMotionPreferences();
   const reduced = useReducedMotion();
+  const nextMessage = useNextMessageSuggestionsPreference();
   const chatSwipe = useChatSwipePreference();
   const chatPull = useChatPullPreference();
   const largeFiles = useLargeFilePreference();
@@ -100,6 +112,17 @@ export function ConversationsSettingsScreen() {
           ]}
           onChange={(compact) => save("compactComposer", saveMotionPreference("composerResize", compact))}
         />
+      </SettingsSection>
+      <SettingsSection footer={footer("nextMessage", t("mobile.settings.conversations.nextMessageFooter"))}>
+        <SettingsRow>
+          <SettingsSwitch
+            value={nextMessage.enabled}
+            disabled={!nextMessage.ready || nextMessage.saving}
+            label={t("mobile.settings.conversations.nextMessage")}
+            dark={dark}
+            onValueChange={(enabled) => save("nextMessage", saveNextMessageSuggestionsPreference(enabled))}
+          />
+        </SettingsRow>
       </SettingsSection>
       <SettingsSection title={chatSwipeLabel} footer={footer("swipe", t("mobile.settings.conversations.swipeFooter"))}>
         <SettingsPictureChoice<ChatSwipeAction>

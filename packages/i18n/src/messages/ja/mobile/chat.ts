@@ -271,6 +271,10 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteTitle": "このサイド質問を削除しますか？",
   "mobile.chat.sideQuestion.deleteBody": "質問と回答はこのスマートフォンにしかありません。元に戻せません。",
   "mobile.chat.sideQuestion.notFound": "このエージェントはサーバーにもういません。",
+  "mobile.chat.nextMessage.use": "提案されたメッセージを使う: {text}",
+  "mobile.chat.nextMessage.hide": "提案されたメッセージを非表示",
+  "mobile.chat.nextMessage.unsupported":
+    "このホストはメッセージを提案できません。ホストの OpenBot をアップデートしてください。",
   "mobile.chat.sideQuestion.unsupported":
     "このホストはサイド質問に回答できません。ホストの OpenBot をアップデートしてください。",
   "mobile.chat.pins.title": "ピン留めしたメッセージ",

@@ -292,6 +292,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Uit",
   "mobile.settings.conversations.swipeFooter":
     "Vegen weg van Terug in de chat van een agent opent dit. Dezelfde veeg over een bericht toont de tijden van de berichten.",
+  "mobile.settings.conversations.nextMessage": "Mijn volgende bericht voorstellen",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Als een agent antwoordt, staat boven het berichtvak een bericht dat je hierna zou kunnen sturen. Tik erop om het in het vak te zetten. Elk voorstel is één extra korte aanvraag bij de provider van de agent.",
   "mobile.settings.conversations.pullInfo": "Omhoog trekken voor info",
   "mobile.settings.conversations.pullInfoFooter":
     "Trek in een chat, kanaal of thread omhoog voorbij het laatste bericht en laat los om de info te openen.",

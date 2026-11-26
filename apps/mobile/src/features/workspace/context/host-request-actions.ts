@@ -177,6 +177,11 @@ import {
   MODEL_VISIBILITY_KEPT_CAPABILITY,
   MODEL_VISIBILITY_KEPT_ROUTES,
 } from "@openbot/contracts/team-protocol/model-visibility-kept-v1";
+import {
+  decodeNextMessageSuggestionResponse,
+  NEXT_MESSAGE_SUGGESTION_CAPABILITY,
+  NEXT_MESSAGE_SUGGESTION_ROUTES,
+} from "@openbot/contracts/team-protocol/next-message-suggestion-v1";
 import { ONEPASSWORD_CONNECTOR_CAPABILITY } from "@openbot/contracts/team-protocol/onepassword-connector-v1";
 import { PASSWORD_MANAGERS_CAPABILITY } from "@openbot/contracts/team-protocol/password-managers-v1";
 import { PROVIDER_ACCOUNT_MODELS_CAPABILITY } from "@openbot/contracts/team-protocol/provider-account-models-v1";
@@ -494,6 +499,7 @@ type HostRequestActions = Pick<
   | "loadMessagePins"
   | "setMessagePinned"
   | "askSideQuestion"
+  | "suggestNextMessage"
   | "respondToTaskPrompt"
   | "loadAgentSkills"
   | "installAgentSkill"
@@ -743,6 +749,7 @@ export function createHostRequestChecks(capabilities: ServerCapabilities): HostR
     canAttachThreadFiles: (serverId) => has(serverId, AGENT_THREAD_FILES_CAPABILITY),
     canPinMessages: (serverId) => has(serverId, MESSAGE_PINS_CAPABILITY),
     canAskSideQuestion: (serverId) => has(serverId, SIDE_QUESTION_CAPABILITY),
+    canSuggestNextMessage: (serverId) => has(serverId, NEXT_MESSAGE_SUGGESTION_CAPABILITY),
     canBranchThreads: (serverId) => has(serverId, AGENT_THREAD_BRANCHES_CAPABILITY),
     canUseWorkflows: (serverId) => has(serverId, WORKFLOWS_CAPABILITY),
     canUseWorkflowGitHub: (serverId) =>
@@ -1445,6 +1452,13 @@ export function createHostRequestActions({
           question: input.question,
           earlier: input.earlier.map(({ question, answer }) => ({ question, answer })),
         },
+      ),
+    suggestNextMessage: async (input, serverId) =>
+      capabilityApi(serverId, NEXT_MESSAGE_SUGGESTION_CAPABILITY, "mobile.chat.nextMessage.unsupported")(
+        "POST",
+        NEXT_MESSAGE_SUGGESTION_ROUTES.suggest,
+        decodeNextMessageSuggestionResponse,
+        input.taskId === undefined ? { agentId: input.agentId } : { agentId: input.agentId, taskId: input.taskId },
       ),
     respondToTaskPrompt: async (input, serverId) => {
       await request(

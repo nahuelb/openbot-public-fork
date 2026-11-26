@@ -269,6 +269,9 @@ export const messages = {
   "mobile.chat.sideQuestion.deleteTitle": "Bu yan soru silinsin mi?",
   "mobile.chat.sideQuestion.deleteBody": "Soruları ve yanıtları yalnızca bu telefonda. Geri getiremezsin.",
   "mobile.chat.sideQuestion.notFound": "Bu ajan artık sunucuda değil.",
+  "mobile.chat.nextMessage.use": "Önerilen mesajı kullan: {text}",
+  "mobile.chat.nextMessage.hide": "Önerilen mesajı gizle",
+  "mobile.chat.nextMessage.unsupported": "Bu ana bilgisayar mesaj öneremiyor. Ana bilgisayardaki OpenBot'u güncelle.",
   "mobile.chat.sideQuestion.unsupported":
     "Bu ana bilgisayar yan soruları yanıtlayamıyor. Ana bilgisayardaki OpenBot'u güncelle.",
   "mobile.chat.pins.title": "Sabitlenen mesajlar",

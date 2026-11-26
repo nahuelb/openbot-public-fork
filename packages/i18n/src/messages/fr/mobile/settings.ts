@@ -295,6 +295,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Désactivé",
   "mobile.settings.conversations.swipeFooter":
     "Un balayage opposé à Retour dans le chat d’un agent ouvre ceci. Le même balayage sur un message affiche l’heure des messages.",
+  "mobile.settings.conversations.nextMessage": "Suggérer mon prochain message",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Quand un agent répond, un message que vous pourriez envoyer ensuite s’affiche au-dessus de la zone de message. Touchez-le pour le mettre dans la zone. Chaque suggestion est une courte requête de plus au fournisseur de l’agent.",
   "mobile.settings.conversations.pullInfo": "Tirer vers le haut pour les infos",
   "mobile.settings.conversations.pullInfoFooter":
     "Dans un chat, un canal ou un fil, tirez vers le haut après le dernier message, puis relâchez pour ouvrir ses infos.",

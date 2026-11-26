@@ -298,6 +298,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "Desactivado",
   "mobile.settings.conversations.swipeFooter":
     "Deslizar en sentido contrario a Atrás en el chat de un agente abre esto. El mismo gesto sobre un mensaje muestra la hora de los mensajes.",
+  "mobile.settings.conversations.nextMessage": "Sugerir mi próximo mensaje",
+  "mobile.settings.conversations.nextMessageFooter":
+    "Cuando un agente responde, arriba del cuadro de mensaje aparece un mensaje que podrías enviar a continuación. Tócalo para ponerlo en el cuadro. Cada sugerencia es una solicitud corta más al proveedor del agente.",
   "mobile.settings.conversations.pullInfo": "Deslizar arriba para ver info",
   "mobile.settings.conversations.pullInfoFooter":
     "Desliza hacia arriba más allá del último mensaje en un chat, canal o hilo y suelta para abrir su información.",

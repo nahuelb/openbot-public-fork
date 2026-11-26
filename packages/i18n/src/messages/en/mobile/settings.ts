@@ -364,6 +364,9 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.conversations.swipeOff": "Off",
   "mobile.settings.conversations.swipeFooter":
     "A swipe away from Back in an agent's chat opens this. The same swipe on a message shows the times of the messages.",
+  "mobile.settings.conversations.nextMessage": "Suggest my next message",
+  "mobile.settings.conversations.nextMessageFooter":
+    "After an agent answers, a message that you could send next shows above the message box. Tap it to put it in the box. Each suggestion is one more short request to the agent’s provider.",
   "mobile.settings.conversations.pullInfo": "Pull up for info",
   "mobile.settings.conversations.pullInfoFooter":
     "Pull up past the latest message in a chat, a channel or a thread, and release, to open its info.",

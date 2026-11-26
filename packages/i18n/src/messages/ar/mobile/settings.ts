@@ -302,6 +302,9 @@ export const messages = {
   "mobile.settings.conversations.swipeOff": "إيقاف",
   "mobile.settings.conversations.swipeFooter":
     "السحب عكس اتجاه الرجوع في محادثة وكيل يفتح هذا. السحب نفسه على رسالة يعرض أوقات الرسائل.",
+  "mobile.settings.conversations.nextMessage": "اقتراح رسالتي التالية",
+  "mobile.settings.conversations.nextMessageFooter":
+    "بعد أن يرد الوكيل، تظهر فوق مربع الرسالة رسالة قد ترسلها بعد ذلك. اضغط عليها لوضعها في المربع. كل اقتراح هو طلب قصير إضافي إلى مزوّد الوكيل.",
   "mobile.settings.conversations.pullInfo": "السحب لأعلى للمعلومات",
   "mobile.settings.conversations.pullInfoFooter":
     "اسحب لأعلى بعد آخر رسالة في محادثة أو قناة أو سلسلة ثم أفلت لفتح معلوماتها.",
