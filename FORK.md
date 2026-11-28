@@ -60,6 +60,6 @@ pointing a device back at `openbot.run`. Ask the user first.
 
 ## Personal iPhone build
 
-The iPhone build uses the user's own signing IDs (`com.nahuelb.openbot`, team `49MQTN4288`) and
+The iPhone build uses the user's own signing IDs and
 leaves out the Apple Watch app. The sync script applies these changes in its build checkout only.
 Never commit them.
