@@ -283,6 +283,7 @@ export class ConversationQueries {
                (? IS NOT NULL AND turn_id = ? AND status = 'streaming')
                OR json_type(message_json, '$.questionPrompt.resolution') = 'null'
                   AND json_type(message_json, '$.questionPrompt') = 'object'
+               OR json_extract(message_json, '$.nearPayment.state') = 'sending'
                OR json_extract(message_json, '$.itemType') = 'subagents'
                   AND EXISTS (
                     SELECT 1 FROM json_each(message_json, '$.subagents')
@@ -782,7 +783,7 @@ function pageKeyValues(cursor: ConversationPageCursor): [string, number, string,
   ];
 }
 
-function conversationMarkerSqlFilter(exclusions: ConversationMarkerExclusions): string {
+export function conversationMarkerSqlFilter(exclusions: ConversationMarkerExclusions): string {
   return [
     `AND COALESCE(item_type, '') NOT IN ('${AGENT_WELCOME_ITEM_TYPE}', '${CHANNEL_RESUME_ITEM_TYPE}')`,
     exclusions.excludeRoutineEvents

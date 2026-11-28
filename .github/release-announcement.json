@@ -1,10 +1,10 @@
 {
-  "version": "0.79.0",
+  "version": "0.81.0",
   "highlights": [
-    "Update your joined servers to this version too, so that credit image and video tools, location requests and many fixes work there.",
-    "Ask an agent for an image or a video with OpenBot credits. An approval card shows the model, the price and the prompt first. Each account gets 10 free welcome credits.",
-    "Let agents pay sites in crypto from a NEAR Intents wallet on this computer. You approve each payment in the chat, or let a site be paid without asking up to a daily limit.",
-    "Allow or block a website's location request from the chat of an agent's browser tab.",
-    "Use sidebar tabs above the chat list to see All chats, Unread chats or the folders that you choose."
+    "Update your joined servers to this version too. The faster chats and channels, the remote content setting and canvas videos work there only then.",
+    "Chats and channels on a joined server stay up to date by themselves, and reactions, read marks and queue changes show at once.",
+    "Choose if chats load pictures and pages from other web sites with the new \"Load remote content in chats\" server setting.",
+    "Put videos and audio files on a workflow canvas, and send them to an agent or a video step.",
+    "Pay less for most OpenBot credit pictures and videos: the prices are lower by up to 80%."
   ]
 }

@@ -1,5 +1,79 @@
 [
   {
+    "version": "0.81.0",
+    "date": "2026-11-27",
+    "notices": [
+      "Aktualisiere auch jeden verbundenen Server auf diese Version. Die Einstellung für externe Inhalte, die schnelleren Chats und Kanäle, Canvas-Videos und viele der Korrekturen unten funktionieren auf einem Server nur, wenn der Server diese Version hat."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Lege Videos und Audiodateien auf einem Canvas ab. Ziehe sie hinein, füge sie ein oder lade sie hoch, wie bei Bildern. Ein Datei-Schritt spielt den Clip ab und kann ihn an einen Agenten oder an einen Videoschritt senden.",
+          "Eine neue Servereinstellung, „Externe Inhalte in Chats laden“, findest du unter Servereinstellungen › Allgemein › Datenschutz. Solange sie aus ist, was der Standard ist, laden Chats nichts von anderen Websites, bis du klickst.",
+          "Füge Bilder in den Chat der Chrome-Erweiterung ein: in Agenten-Chats, in Threads und in Kanälen."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Auf einem verbundenen Server halten die Desktop-App und der Webclient Agenten, Kanäle, Routinen, Workflows und die neuesten Nachrichten von selbst aktuell. Der Server sendet nur, was sich geändert hat.",
+          "Auf einem verbundenen Server erscheinen Reaktionen, Lesemarken, Routinenschalter, Kanalbefehle und Änderungen an wartenden Nachrichten sofort. Chats und Kanäle öffnen sich früher.",
+          "Ein Server mit vielen Agenten oder einer langen Nachrichtenhistorie braucht viel weniger CPU. Bei 70.000 Nachrichten sind das Senden einer Nachricht und das Öffnen einer Unterhaltung 5- bis 30-mal schneller.",
+          "Die meisten OpenBot-Credit-Preise für Bilder und Videos sind um bis zu 80 % niedriger.",
+          "Menüs, Auswahllisten, Tooltips und die Karten für Nutzung und Credits haben jetzt Milchglas. Wenn du Unschärfe-Effekte ausschaltest, sind sie einfarbig."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Ein MCP-Server, den du unter der Adresse eines anderen MCP-Servers hinzufügst, meldet sich jetzt bei seinem eigenen Konto an. Vorher nutzten beide Server eine Anmeldung.",
+          "Wenn die Kanalleitung eine Nachricht nicht weiterleiten kann, sagt der Kanal jetzt, warum, und was als Nächstes zu tun ist.",
+          "Bilder in einem Chat auf einem verbundenen Server haben ihre richtige Größe, bevor sie laden, damit der Chat nicht springt.",
+          "Unter Windows hält die App nicht mehr etwa alle 5 Minuten für einige Sekunden an, während sie die Plan-Nutzung von Claude liest.",
+          "Wenn die Sicherheitsprüfung des Modells ein Bild oder Video für OpenBot-Credits ablehnt, sagen der Workflow und der Agent jetzt, warum. Es werden keine Credits verbraucht."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.80.0",
+    "date": "2026-11-26",
+    "notices": [
+      "Aktualisiere auch jeden verbundenen Server auf diese Version. Ein Server mit einem großen Chatverlauf wird nach 0.79.0 wieder schnell. Die Apple-Watch-App, die Live-Zeiger in Workflows, „Verteilen“ und viele der Korrekturen unten funktionieren auf einem Server nur, wenn der Server diese Version hat."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dein Server antwortet der OpenBot-Apple-Watch-App direkt. Die Uhr funktioniert, wenn OpenBot auf dem iPhone im Hintergrund läuft oder geschlossen ist. Die Anfragen und Antworten sind zwischen Uhr und Server Ende-zu-Ende-verschlüsselt.",
+          "Du siehst den Zeiger und den gewählten Schritt jeder anderen Person, die denselben Workflow geöffnet hat.",
+          "Einstellungen › Anbieter › Konten bündeln hat eine neue Option, Verteilen. Sie verteilt Agenten auf die Konten mit der meisten verbleibenden Nutzung, sodass alle Konten genutzt werden. Erst auffüllen bleibt der Standard.",
+          "Jede Zahlung mit der NEAR-Wallet zeigt im Chat eine Karte mit ihrem Status und einem Link zur Transaktion. Wenn du die Wallet einrichtest oder ihre Ausgaben änderst, kannst du dein eigenes Tageslimit eingeben.",
+          "MAGI-2 erstellt 1080p-Videoclips mit Ton für OpenBot-Credits. Ein Agent, der kein Videomodell nennt, nutzt es jetzt."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Die Seite Nutzung zeigt Kosten und Tokens als gestapelte Balken, mit einer Farbe für jeden Anbieter. Sie behält den letzten Bericht auf dem Bildschirm, während ein neuer geladen wird.",
+          "Die Seite Buy credits zeigt jedes Credit-Paket als Karte mit eigener Farbe, seinem Preis und dem Preis eines Credits.",
+          "Eine Team-Lizenz hat jetzt bis zu 25 Nutzer. Vorher lag das Maximum bei 10."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Ein Server mit großem Chatverlauf ist nach dem Upgrade auf 0.79.0 wieder schnell. Vorher hielt eine Bereinigung alter Chat-Ereignisse den Server jede Minute für viele Sekunden an.",
+          "Tippen in das Nachrichtenfeld ruckelt nicht mehr, während ein Agent seine Antwort schreibt.",
+          "Unter Windows sehen Agenten mit Computersteuerung den Desktop wieder. Seit 0.77.0 bekamen sie ein schwarzes Bild.",
+          "Ein langer Chat mit vielen Bildern braucht deutlich weniger Speicher.",
+          "Zeitgesteuerte Routinen starten nach einem kurzen Datenbankfehler wieder von selbst. Vorher stoppte ein einziger fehlgeschlagener Lesezugriff alle zeitgesteuerten Routinen."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.79.0",
     "date": "2026-11-25",
     "notices": [

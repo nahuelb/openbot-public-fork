@@ -312,7 +312,7 @@ import {
   aboveAppsWindowKind,
   ozonePlatformArguments,
   setAboveAppsXWayland,
-  usesX11Windows,
+  x11OverlaysShow,
 } from "./linux-wayland-output";
 import { localRoutineFeedDocument } from "./local-routine-calendar";
 import {
@@ -396,6 +396,7 @@ import { EncryptedRecordStore } from "./password-managers/encrypted-record-store
 import { PasswordManagersService } from "./password-managers/password-managers-service";
 import { managedProtonPassCli } from "./password-managers/proton-pass-cli-installer";
 import { ProtonPassDriver, protonPassRecordSchema } from "./password-managers/proton-pass-driver";
+import { PluginCatalogService } from "./plugin-catalog-service";
 import { PointerForwardingGate } from "./pointer-forwarding-gate";
 import { ProcessLauncher } from "./process-launcher";
 import { PromptCacheTtlPreferenceStore } from "./prompt-cache-ttl-preference-store";
@@ -418,6 +419,7 @@ import { DESKTOP_USE_MS } from "./push-notifications";
 import { ReferralDesktopService } from "./referral-service";
 import { RelayedMessagingInstalls } from "./relayed-messaging-installs";
 import { decodeQueuedMessageReceipt, decodeRemoteAgentTask } from "./remote-agent-decoding";
+import { RemoteChatContentPreferenceStore } from "./remote-chat-content-preference-store";
 import { RemoteConnectTrace } from "./remote-connect-trace";
 import { createRemoteControlPolicyStore } from "./remote-control-policy-store";
 import { createRemoteControlQuestion } from "./remote-control-question";
@@ -517,6 +519,10 @@ import { spawnVoiceSpeechHost } from "./voice-speech-host-process";
 import { VoiceSpeechService } from "./voice-speech-service";
 import { spawnVoiceTranscriptionHost } from "./voice-transcription-host-process";
 import { VoiceTranscriptionService } from "./voice-transcription-service";
+import { visibleWatchChannels, WatchRelayCommands } from "./watch-relay-commands";
+import { createWatchRelayWantedStore, loadWatchRelayKey } from "./watch-relay-key";
+import { WatchRelayService } from "./watch-relay-service";
+import { WatchWidgetPushFailure, WatchWidgetPushService } from "./watch-widget-push";
 import { WebhookRelay } from "./webhook-relay";
 import { WindowsTopmostKeeper } from "./windows-topmost-keeper";
 import { createWorkflowFileExporter, type WorkflowFileExporter } from "./workflow-file-export";
@@ -544,6 +550,7 @@ const AGENT_MEMORY_LIMIT_PREFERENCE_FILE = "openbot-agent-memory-limit-v1.json";
 const MEMORY_REVIEW_PREFERENCE_FILE = "openbot-memory-review-v1.json";
 const SKILL_LEARNING_PREFERENCE_FILE = "openbot-skill-learning-v1.json";
 const BROWSING_MEMORY_PREFERENCE_FILE = "openbot-browsing-memory-v1.json";
+const REMOTE_CHAT_CONTENT_PREFERENCE_FILE = "openbot-remote-chat-content-v1.json";
 const USER_BROWSING_FILE = "openbot-browsing-steps-v1.json";
 const AGENT_NOTIFICATION_LEVELS_FILE = "openbot-agent-notification-levels-v1.json";
 const SIDEBAR_PINS_FILE = "openbot-sidebar-pins-v1.json";
@@ -573,6 +580,8 @@ const CUSTOM_PROVIDERS_FILE = "openbot-custom-providers-v1.json";
 const PROVIDER_CREDENTIAL_FILE = "openbot-provider-credentials-v1.json";
 const MESSAGING_CREDENTIAL_FILE = "openbot-messaging-credentials-v1.json";
 const INGRESS_QUEUE_KEY_FILE = "openbot-ingress-queue-key-v1.json";
+const WATCH_RELAY_KEY_FILE = "openbot-watch-relay-key-v1.json";
+const WATCH_RELAY_WANTED_FILE = "openbot-watch-relay-v1.json";
 const MCP_OAUTH_FILE = "openbot-mcp-oauth-v1.json";
 const MCP_OAUTH_PROXY_FILE = "openbot-mcp-oauth-proxy-v1.json";
 const GITHUB_CONNECTOR_FILE = "openbot-github-connector-v1.json";
@@ -617,6 +626,7 @@ const TEARDOWN_ORDER = {
   browserView: 45,
   providerDetection: 48,
   providerRuntimes: 50,
+  pluginCatalog: 56,
   localServers: 57,
   remoteServers: 60,
   voice: 70,
@@ -625,6 +635,8 @@ const TEARDOWN_ORDER = {
   routineResults: 84,
   messaging: 85,
   hostEvents: 85.5,
+  watchWidgetPush: 85.7,
+  watchRelay: 85.75,
   signalIngress: 86,
   host: 90,
   clientBrowser: 98,
@@ -746,6 +758,7 @@ export interface ApplicationServices {
   memoryReview: MemoryReviewPreferenceStore;
   skillLearning: SkillLearningPreferenceStore;
   browsingMemory: BrowsingMemoryPreferenceStore;
+  remoteChatContent: RemoteChatContentPreferenceStore;
   agentNotificationLevels: AgentNotificationLevelStore;
   sidebarPins: SidebarPinStore;
   agentAccess: AgentAccessStore;
@@ -778,6 +791,7 @@ export interface ApplicationServices {
   localServers: LocalServers | null;
   centralAuth: CentralAuthManager;
   skills: SkillMarketplaceService;
+  pluginCatalog: PluginCatalogService;
   hostedSites: HostedSiteDesktopService;
   billing: BillingDesktopService;
   referral: ReferralDesktopService;
@@ -1417,6 +1431,10 @@ export async function createApplicationServices({
     join(app.getPath("userData"), BROWSING_MEMORY_PREFERENCE_FILE),
   );
   await runCauseEffect(browsingMemory.load());
+  const remoteChatContent = new RemoteChatContentPreferenceStore(
+    join(app.getPath("userData"), REMOTE_CHAT_CONTENT_PREFERENCE_FILE),
+  );
+  await runCauseEffect(remoteChatContent.load());
   const userBrowsing = new UserBrowsingLog(join(app.getPath("userData"), USER_BROWSING_FILE));
   await Effect.runPromise(userBrowsing.load());
   browsingMemory.onChange(({ enabled }) => {
@@ -1892,14 +1910,16 @@ export async function createApplicationServices({
   });
   teardown.push(TEARDOWN_ORDER.nearWallet, "the NEAR wallet", () => Effect.runPromise(nearWallet.dispose()));
   const bitwardenCliTarget = runtimeTarget(process.platform, process.arch);
+  const bitwardenDataDirectory = join(app.getPath("userData"), "provider-state", "bitwarden-host");
   const bitwardenConnector = new BitwardenConnectorService({
     host: {
       store: new BitwardenConnectorStore(join(app.getPath("userData"), BITWARDEN_CONNECTOR_FILE), secretCipher),
-      dataDirectory: join(app.getPath("userData"), "provider-state", "bitwarden-host"),
+      dataDirectory: bitwardenDataDirectory,
       installCli: bitwardenCliTarget
         ? (signal) =>
             managedBitwardenCli({
               directory: join(app.getPath("userData"), "provider-state", "bitwarden-cli"),
+              dataDirectory: bitwardenDataDirectory,
               target: bitwardenCliTarget,
               signal,
             })
@@ -2069,7 +2089,7 @@ export async function createApplicationServices({
     await Effect.runPromise(computerUseReads.close());
   });
   const agentsShareDisplay = !hasSeparateAgentDisplay(process.platform);
-  const drawsComputerUseHighlight = agentsShareDisplay && (process.platform !== "linux" || usesX11Windows());
+  const drawsComputerUseHighlight = agentsShareDisplay && (process.platform !== "linux" || x11OverlaysShow());
   const computerUsePermissionHelp = new ComputerUsePermissionHelpWindowController({
     createWindow: () =>
       createComputerUsePermissionHelpWindow(language.translate, () => localeDirection(language.locale)),
@@ -2097,18 +2117,25 @@ export async function createApplicationServices({
   await Effect.runPromise(agentApiKeys.registerSaved());
   await Effect.runPromise(agentApiKeys.syncVault().pipe(Effect.ignore));
   let workflowTriggers: WorkflowTriggers | null = null;
-  const catalogPluginServers = await Effect.runPromise(
-    loadCatalogPluginServers(
-      app.isPackaged
-        ? join(process.resourcesPath, "plugin-catalog")
-        : resolve(__dirname, "../../resources/plugin-catalog"),
+  const pluginCatalog = new PluginCatalogService({
+    bundled: await Effect.runPromise(
+      loadCatalogPluginServers(
+        app.isPackaged
+          ? join(process.resourcesPath, "plugin-catalog")
+          : resolve(__dirname, "../../resources/plugin-catalog"),
+      ),
     ),
+    resolveApiUrl: (path) => centralAuth.resolveApiUrl(path),
+  });
+  const pluginCatalogRefresh = Effect.runFork(pluginCatalog.refreshLoop());
+  teardown.push(TEARDOWN_ORDER.pluginCatalog, "the plugin catalog refresh", () =>
+    Effect.runPromise(Fiber.interrupt(pluginCatalogRefresh)),
   );
   providerRuntimes.setCatalogNpxApps(
     (config) =>
       config.transport === "stdio" &&
       config.command === "npx" &&
-      catalogPluginSlug(config, catalogPluginServers, homedir()) !== null,
+      catalogPluginSlug(config, pluginCatalog.servers(), homedir()) !== null,
   );
   const workflowStore = new WorkflowStore({
     database: store.database,
@@ -2221,7 +2248,7 @@ export async function createApplicationServices({
       create: () => hostedServers.createServerClaim().pipe(toToolOperationFailed),
     },
     marketplaceAppServer: (appId) => {
-      const listed = catalogPluginServers.filter((server) => server.slug === appId);
+      const listed = pluginCatalog.servers().filter((server) => server.slug === appId);
       const [server] = listed;
       if (!server || listed.length !== 1) return null;
       const config = service.listMcpServers().find((saved) => catalogPluginSlug(saved, listed, homedir()) === appId);
@@ -2312,7 +2339,6 @@ export async function createApplicationServices({
       mcpToolRuntimes: () => providerRuntimes.mcpToolRuntimes(),
       mcpOAuth,
       mcpOAuthProxySettings,
-      systemProxyFetch: (url, init) => net.fetch(url, { ...init, credentials: "omit", cache: "no-store" }),
       appVersion: app.getVersion(),
       providerStateDirectory: join(app.getPath("userData"), "provider-state"),
       ...(process.platform === "win32" ? { providerTempDirectory } : {}),
@@ -3207,6 +3233,7 @@ export async function createApplicationServices({
     timezone: () => serverTimezone.effective(),
     settings: {
       mcpServers: () => service.listMcpServers(),
+      listedMcpServers: () => pluginCatalog.servers().filter((server) => server.transport === "http"),
       saveMcpServer: (config) => service.saveMcpServer({ config }),
       customProviders: () => customProviderChanges.list(),
       saveCustomProvider: (input) => customProviderChanges.save(input),
@@ -3334,7 +3361,23 @@ export async function createApplicationServices({
   service.on("event", (event) => {
     if (event.type === "turn-started") accountActivity.turnStarted();
   });
+  let watchCommands: WatchRelayCommands | null = null;
+  const watchRelay = new WatchRelayService({
+    hostId: () => teamStore.getIdentity()?.serverId ?? null,
+    key: loadWatchRelayKey(join(app.getPath("userData"), WATCH_RELAY_KEY_FILE), secretCipher),
+    wanted: createWatchRelayWantedStore(join(app.getPath("userData"), WATCH_RELAY_WANTED_FILE)),
+    ingress: signalIngress,
+    verifyTicket: (ticket) => centralAuth.verifyWatchTicket(ticket),
+    member: (membershipId, role) => {
+      const ownerId = role === "owner" ? teamStore.getOwnerMemberId() : null;
+      return teamStore.getMember(membershipId) ?? (ownerId ? teamStore.getMember(ownerId) : null);
+    },
+    commands: () => watchCommands,
+  });
+  teardown.push(TEARDOWN_ORDER.watchRelay, "the Apple Watch relay", () => Effect.runPromise(watchRelay.dispose()));
   const host = new HostService({
+    watchRelay,
+    pluginCatalogLoaded: () => pluginCatalog.loaded(),
     onMemberUse: (memberId) => accountActivity.memberUsed(memberId),
     appVersion: app.getVersion(),
     store: teamStore,
@@ -3484,6 +3527,7 @@ export async function createApplicationServices({
       memoryReview,
       skillLearning,
       browsingMemory,
+      remoteChatContent,
       promptCacheTtl,
       claudeUserSetup: claudeUserSetupSetting,
       cacheExpiryCompaction: cacheExpiryCompactionSetting,
@@ -3688,6 +3732,30 @@ export async function createApplicationServices({
       }),
   });
   teardown.push(TEARDOWN_ORDER.host, "the local host", () => runCauseEffect(host.shutdown()));
+  const watchTeamApi = host.watchTeamApi();
+  const watchWidgetPush = new WatchWidgetPushService({
+    agents: service,
+    hiddenAgentIds: (member) => watchTeamApi.hiddenAgentIds(member),
+    channels: (member) => visibleWatchChannels(watchTeamApi, member),
+    member: (memberId) => teamStore.getMember(memberId),
+    send: (push) => {
+      const hostId = teamStore.getIdentity()?.serverId;
+      if (!hostId)
+        return Effect.fail(
+          new WatchWidgetPushFailure({ cause: new Error(sourceText("error.auth.hostCredentialUnavailable")) }),
+        );
+      return centralAuth
+        .sendWatchWidgetPush(hostId, push)
+        .pipe(Effect.mapError((error) => new WatchWidgetPushFailure({ cause: error })));
+    },
+    logger,
+  });
+  teardown.push(TEARDOWN_ORDER.watchWidgetPush, "the Apple Watch widget pushes", () =>
+    Effect.runPromise(watchWidgetPush.dispose()),
+  );
+  watchCommands = new WatchRelayCommands(watchTeamApi, { widgetPush: watchWidgetPush });
+  signalIngress.handleWatch((delivery) => watchRelay.deliver(delivery));
+  Effect.runFork(watchRelay.start());
   const signedInState = centralAuth.getState();
   if (localServerChild) {
   } else if (signedInState.status === "signed_in") {
@@ -3760,7 +3828,7 @@ export async function createApplicationServices({
     resolveMcpServer: (name) => {
       const configs = service.listMcpServers().filter((server) => isReportedMcpServerName(server.name, name));
       if (configs.length === 0) return null;
-      const slugs = new Set(configs.map((config) => catalogPluginSlug(config, catalogPluginServers, homedir())));
+      const slugs = new Set(configs.map((config) => catalogPluginSlug(config, pluginCatalog.servers(), homedir())));
       const [slug] = slugs;
       return { slug: slugs.size === 1 && slug ? slug : null };
     },
@@ -3786,7 +3854,7 @@ export async function createApplicationServices({
         workflowCount: () => workflowStore.list().length,
         skills: (agentId) => skills.listInstalledForChatTags(agentId),
         mcpServers: () => service.listMcpServers(),
-        pluginSlug: (config) => catalogPluginSlug(config, catalogPluginServers, homedir()),
+        pluginSlug: (config) => catalogPluginSlug(config, pluginCatalog.servers(), homedir()),
         computerUseEnabled: () => cuaDriver.mcpServerForProviders() !== null,
       }),
     inventoryDay: analyticsInventoryDayStore(join(app.getPath("userData"), ANALYTICS_INVENTORY_FILE)),
@@ -4052,7 +4120,7 @@ export async function createApplicationServices({
       write: (line) => process.stdout.write(line),
     });
   }
-  configureAttachmentProtocol({ mailbox, agents: service, remoteServers });
+  configureAttachmentProtocol({ mailbox, agents: service, remoteServers, attachmentPreviews });
   configureServerLogoProtocols({ teamStore, remoteServers });
   const browserView = new BrowserViewClient({
     servers: remoteServers,
@@ -4482,6 +4550,7 @@ export async function createApplicationServices({
 
   return {
     service,
+    pluginCatalog,
     workflows: workflowRuntime,
     workflowFiles,
     workflowGitHub,
@@ -4536,6 +4605,7 @@ export async function createApplicationServices({
     memoryReview,
     skillLearning,
     browsingMemory,
+    remoteChatContent,
     agentNotificationLevels,
     sidebarPins,
     agentAccess,

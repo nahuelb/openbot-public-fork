@@ -1,5 +1,6 @@
 import { AppLogo, type AppLogoVariant, ProviderLogo } from "@openbot/brand";
-import { usageTone } from "@openbot/team-client/plan-limits";
+import type { CreditMediaModel } from "@openbot/contracts/credit-media";
+import { usagePaceRemainingPercent, usageTone } from "@openbot/team-client/plan-limits";
 import {
   Bot,
   BriefcaseBusiness,
@@ -28,7 +29,7 @@ import { AccountUsageDetails, AccountUsageWindowList } from "@openbot/ui/feature
 import { type AccountUsageProviderRow, accountUsageRowKey } from "@openbot/ui/features/account/account-usage-view";
 import { useText } from "@openbot/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsRailChip } from "../credits/CreditsRailChip";
 
@@ -157,7 +158,18 @@ function UsageCard(props: { rows: AccountUsageProviderRow[] }) {
   );
 }
 
-const RING = { size: 34, stroke: 2.25, spacing: 4.5 };
+const RING = { size: 34, stroke: 2.25, spacing: 4.5, paceTick: 3.75, paceClockMs: 30_000 };
+
+function paceTick(radius: number, pacePercent: number) {
+  const angle = (pacePercent / 100) * 2 * Math.PI;
+  const point = (distance: number) => ({
+    x: RING.size / 2 + distance * Math.cos(angle),
+    y: RING.size / 2 + distance * Math.sin(angle),
+  });
+  const inner = point(radius - RING.paceTick / 2);
+  const outer = point(radius + RING.paceTick / 2);
+  return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y };
+}
 
 function UsageRings(props: {
   row: AccountUsageProviderRow;
@@ -185,6 +197,9 @@ function UsageRings(props: {
   const windows = () => [...ringRow().ringWindows].reverse().slice(0, 2);
   const unavailable = () => props.row.readFailed && windows().length === 0;
   const outerRadius = (RING.size - RING.stroke) / 2;
+  const [now, setNow] = createSignal(Date.now());
+  const clock = window.setInterval(() => setNow(Date.now()), RING.paceClockMs);
+  onCleanup(() => window.clearInterval(clock));
   return (
     <RailButton
       label={label()}
@@ -215,6 +230,22 @@ function UsageRings(props: {
                   pathLength={100}
                   stroke-dasharray={`${window().remainingPercent} 100`}
                 />
+              </Show>
+              <Show when={usagePaceRemainingPercent(window().durationMins, window().resetsAt, now())}>
+                {(pace) => {
+                  const tick = () => paceTick(outerRadius - index * RING.spacing, pace());
+                  return (
+                    <line
+                      class="window-rail-usage-pace"
+                      x1={tick().x1}
+                      y1={tick().y1}
+                      x2={tick().x2}
+                      y2={tick().y2}
+                      stroke-width={1.5}
+                      stroke-linecap="round"
+                    />
+                  );
+                }}
               </Show>
             </g>
           )}
@@ -339,6 +370,7 @@ function CreditsRailButton(props: {
   walletName: string | null | undefined;
   onMove: (() => void) | undefined;
   onOpenPrices: (() => void) | undefined;
+  creditModels: readonly CreditMediaModel[] | undefined;
   onOpen: () => void;
 }) {
   const { t } = useText();
@@ -357,6 +389,7 @@ function CreditsRailButton(props: {
           walletName={props.walletName}
           onMove={props.onMove}
           onOpenPrices={props.onOpenPrices}
+          creditModels={props.creditModels}
           onBuy={props.onOpen}
         />
       }
@@ -495,6 +528,7 @@ export interface PageRailProps {
   creditWalletName?: string | null | undefined;
   onCreditMove?: (() => void) | undefined;
   onCreditPrices?: (() => void) | undefined;
+  creditModels?: readonly CreditMediaModel[] | undefined;
   hiddenItems?: readonly PageRailHideableItem[] | undefined;
   onHiddenChange?: ((item: PageRailHideableItem, hidden: boolean) => void) | undefined;
   onSettings: (button: HTMLElement) => void;
@@ -819,6 +853,7 @@ export function PageRail(props: PageRailProps) {
                   walletName={props.creditWalletName}
                   onMove={props.onCreditMove}
                   onOpenPrices={props.onCreditPrices}
+                  creditModels={props.creditModels}
                   onOpen={() => onCredits()()}
                 />
               )}
