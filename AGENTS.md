@@ -1,5 +1,8 @@
 # Repository guidance
 
+This is the fork `nahuelb/openbot`. Read [FORK.md](FORK.md) first: the fork turns off analytics and
+OpenBot's company servers on purpose, and a merge from upstream must keep that.
+
 ## Communication
 
 Use ASD-STE100 Simplified Technical English for all text you write: questions, updates,
