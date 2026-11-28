@@ -13,6 +13,10 @@ const devWatch = { exclude: ["**/node_modules/**"] };
 
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
 const perfProbesDefine = { __OPENBOT_PERF_PROBES__: JSON.stringify(benchBuild) };
+const serviceDefaultsDefine = {
+  __OPENBOT_DEFAULT_AUTH_API_URL__: JSON.stringify(process.env.OPENBOT_BUILD_AUTH_API_URL?.trim() ?? ""),
+  __OPENBOT_DEFAULT_REMOTE_SIGNAL_URL__: JSON.stringify(process.env.OPENBOT_BUILD_REMOTE_SIGNAL_URL?.trim() ?? ""),
+};
 
 const SIGNALS_CHUNK = "signals";
 
@@ -24,7 +28,7 @@ const benchRendererOutput = {
 
 export default defineConfig({
   main: {
-    define: perfProbesDefine,
+    define: { ...perfProbesDefine, ...serviceDefaultsDefine },
     plugins: [
       benchBuildMarker(),
       externalizeDepsPlugin({
