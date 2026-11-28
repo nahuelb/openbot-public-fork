@@ -1,6 +1,9 @@
 import { resolveLocale, translateFor } from "@openbot/i18n";
 import { app, dialog, shell } from "electron";
 import { DOWNLOAD_URL } from "./download-url";
+import { applyBuildServiceDefaults } from "./service-defaults";
+
+applyBuildServiceDefaults(process.env);
 
 function isDamagedInstallation(error: unknown): boolean {
   if (!app.isPackaged || !(error instanceof Error)) return false;
